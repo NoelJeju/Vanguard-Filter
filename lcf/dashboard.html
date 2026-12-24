@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vanguard Filter</title>
+<style>
+  :root {
+    --ink: #1b2620; --moss: #2c6b4b; --moss-dark: #1f4f37; --leaf: #dcebdf; --mist: #f4f7f3;
+    --line: #cfd8d0; --muted: #5b6b62; --amber: #9a6410; --berry: #a3322f; --white: #fff;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--mist); color: var(--ink); font: 16px/1.5 var(--sans); }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font: 600 34px/1.15 var(--serif); margin: 0 0 6px; letter-spacing: -.01em; }
+  h2 { font: 600 21px/1.2 var(--serif); margin: 0 0 4px; }
+  p { margin: 0 0 12px; max-width: 62ch; }
+  .sub { color: var(--muted); margin-bottom: 28px; }
+  section { border-top: 1px solid var(--line); padding: 26px 0 14px; }
+  .hint { color: var(--muted); font-size: 14px; }
+  label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 15px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  input[type=text], input[type=password], input[type=email], input[type=number], select {
+    font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); min-width: 0;
+  }
+  input[type=range] { width: 220px; accent-color: var(--moss); }
+  .check { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; font-weight: 400; }
+  .check input { margin-top: 5px; accent-color: var(--moss); }
+  .check small { display: block; color: var(--muted); font-size: 14px; }
+  button { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 6px; border: 1px solid var(--moss); background: var(--moss); color: #fff; cursor: pointer; }
+  button:hover { background: var(--moss-dark); }
+  button.quiet { background: transparent; color: var(--moss-dark); border-color: var(--line); }
+  button.quiet:hover { background: var(--leaf); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #7fb896; outline-offset: 2px; }
+  .status { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--moss); flex: none; }
+  .dot.off { background: var(--amber); }
+  .banner { background: #fbe9e7; border-left: 4px solid var(--berry); padding: 12px 14px; margin: 0 0 22px; border-radius: 0 6px 6px 0; }
+  .msg { min-height: 22px; font-size: 14px; color: var(--moss-dark); }
+  .msg.err { color: var(--berry); }
+  ul.chips { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  ul.chips li { background: var(--leaf); border-radius: 999px; padding: 3px 4px 3px 12px; display: flex; align-items: center; gap: 4px; font-size: 14px; }
+  ul.chips button { background: none; border: 0; color: var(--moss-dark); padding: 2px 8px; font-size: 18px; line-height: 1; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.warn { color: var(--berry); font-weight: 600; }
+  .hidden { display: none; }
+  .locked { max-width: 380px; }
+  @media (prefers-reduced-motion: no-preference) { button { transition: background .15s; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vanguard Filter</h1>
+  <p class="sub" id="tagline">Manage what this computer can show.</p>
+
+  <!-- First run -->
+  <div id="setup" class="hidden locked">
+    <h2>Choose a PIN</h2>
+    <p>The PIN protects every setting. Whoever knows it can turn the filter off, so keep it with the person who manages this computer.</p>
+    <label for="newpin">PIN (at least 4 characters)</label>
+    <input id="newpin" type="password" autocomplete="new-password">
+    <div class="row" style="margin-top:14px"><button id="setpin">Save PIN</button></div>
+    <p class="msg" id="setupmsg"></p>
+  </div>
+
+  <!-- Locked -->
+  <div id="lock" class="hidden locked">
+    <h2>Enter PIN</h2>
+    <label for="pin">PIN</label>
+    <input id="pin" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:14px"><button id="unlock">Open settings</button></div>
+    <p class="msg" id="lockmsg"></p>
+  </div>
+
+  <!-- Unlocked -->
+  <div id="app" class="hidden">
+    <div id="tamper" class="banner hidden"></div>
+
+    <div class="status">
+      <span class="dot" id="dot"></span>
+      <strong id="statusText" style="font: 600 22px var(--serif)"></strong>
+      <button id="toggle" class="quiet"></button>
+    </div>
+    <p class="hint" id="today"></p>
+
+    <section>
+      <h2>What gets blocked</h2>
+      <p class="hint">Images are checked on this computer. Nothing is uploaded.</p>
+      <label for="strictness">Image sensitivity</label>
+      <select id="strictness">
+        <option value="relaxed">Relaxed: explicit nudity only</option>
+        <option value="standard">Standard: nudity, including exposed breasts and buttocks</option>
+        <option value="strict">Strict: also underwear, swimwear and other suggestive images</option>
+      </select>
+      <label for="threshold">Detection confidence: <span id="thval"></span></label>
+      <input id="threshold" type="range" min="0.3" max="0.9" step="0.05">
+      <p class="hint">Lower catches more but flags more harmless images.</p>
+      <div class="check"><input type="checkbox" id="block_adult_sites"><div>Block adult websites<small>Uses a list of known adult domains that updates weekly.</small></div></div>
+      <div class="check"><input type="checkbox" id="safesearch"><div>Force SafeSearch<small>Google, Bing, DuckDuckGo and YouTube Restricted Mode.</small></div></div>
+      <div class="check"><input type="checkbox" id="scan_video"><div>Check video while it plays<small>Works when the browser lets the extension read the video frames.</small></div></div>
+      <label for="fail_mode">If the filter service stops</label>
+      <select id="fail_mode">
+        <option value="closed">Hide all images until it is running again</option>
+        <option value="open">Keep showing images</option>
+      </select>
+    </section>
+
+    <section>
+      <h2>Sites</h2>
+      <label for="allowIn">Always allow</label>
+      <div class="row"><input id="allowIn" type="text" placeholder="example.com"><button class="quiet" id="allowAdd">Add</button></div>
+      <ul class="chips" id="allowList"></ul>
+      <label for="blockIn">Always block</label>
+      <div class="row"><input id="blockIn" type="text" placeholder="example.com"><button class="quiet" id="blockAdd">Add</button></div>
+      <ul class="chips" id="blockList"></ul>
+      <div class="row"><button class="quiet" id="updList">Update adult-site list now</button><span class="hint" id="listInfo"></span></div>
+      <p class="msg" id="listMsg"></p>
+    </section>
+
+    <section>
+      <h2>Browsers</h2>
+      <p class="hint" id="browserUpdates">Checking browser update status...</p>
+      <div id="supplementalBrowsers"></div>
+      <p class="hint">Checked browsers are approved exceptions; unchecked browsers in this catalog are blocked when enforcement is on. Only the PIN holder can save changes. Approval does not install a filtering extension. Opera GX and standard Opera are separate entries.</p>
+      <div class="check"><input type="checkbox" id="b_operagx"><div>Opera GX</div></div>
+      <div class="check"><input type="checkbox" id="b_opera"><div>Opera (standard)</div></div>
+      <div class="check"><input type="checkbox" id="b_aside"><div>Aside</div></div>
+      <div class="check"><input type="checkbox" id="b_chrome"><div>Google Chrome</div></div>
+      <div class="check"><input type="checkbox" id="b_msedge"><div>Microsoft Edge</div></div>
+      <div class="check"><input type="checkbox" id="b_firefox"><div>Mozilla Firefox / Tor Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_brave"><div>Brave</div></div>
+      <div class="check"><input type="checkbox" id="b_vivaldi"><div>Vivaldi</div></div>
+      <div class="check"><input type="checkbox" id="b_chromium"><div>Chromium</div></div>
+      <div class="check"><input type="checkbox" id="b_waterfox"><div>Waterfox</div></div>
+      <div class="check"><input type="checkbox" id="b_librewolf"><div>LibreWolf</div></div>
+      <div class="check"><input type="checkbox" id="b_floorp"><div>Floorp</div></div>
+      <div class="check"><input type="checkbox" id="b_zen"><div>Zen Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_palemoon"><div>Pale Moon</div></div>
+      <div class="check"><input type="checkbox" id="b_basilisk"><div>Basilisk</div></div>
+      <div class="check"><input type="checkbox" id="b_seamonkey"><div>SeaMonkey</div></div>
+      <div class="check"><input type="checkbox" id="b_iexplore"><div>Internet Explorer</div></div>
+      <div class="check"><input type="checkbox" id="b_arc"><div>Arc</div></div>
+      <div class="check"><input type="checkbox" id="b_comet"><div>Comet</div></div>
+      <div class="check"><input type="checkbox" id="b_avastbrowser"><div>Avast Secure Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_avgbrowser"><div>AVG Secure Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_ccleanerbrowser"><div>CCleaner Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_slimjet"><div>Slimjet</div></div>
+      <div class="check"><input type="checkbox" id="b_slimbrowser"><div>SlimBrowser</div></div>
+      <div class="check"><input type="checkbox" id="b_iron"><div>SRWare Iron</div></div>
+      <div class="check"><input type="checkbox" id="b_maxthon"><div>Maxthon</div></div>
+      <div class="check"><input type="checkbox" id="b_falkon"><div>Falkon</div></div>
+      <div class="check"><input type="checkbox" id="b_blisk"><div>Blisk</div></div>
+      <div class="check"><input type="checkbox" id="b_epic"><div>Epic Privacy Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_torch"><div>Torch</div></div>
+      <div class="check"><input type="checkbox" id="b_coccoc"><div>Coc Coc</div></div>
+      <div class="check"><input type="checkbox" id="b_whale"><div>Naver Whale</div></div>
+      <div class="check"><input type="checkbox" id="b_qqbrowser"><div>QQ Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_ucbrowser"><div>UC Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_360chrome"><div>360 Chrome</div></div>
+      <div class="check"><input type="checkbox" id="b_360se"><div>360 Secure Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_sogouexplorer"><div>Sogou Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_baidubrowser"><div>Baidu Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_lunascape"><div>Lunascape</div></div>
+      <div class="check"><input type="checkbox" id="b_avant"><div>Avant Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_dragon"><div>Comodo Dragon</div></div>
+      <div class="check"><input type="checkbox" id="b_icedragon"><div>Comodo IceDragon</div></div>
+      <div class="check"><input type="checkbox" id="b_otter-browser"><div>Otter Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_samsungbrowser"><div>Samsung Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_yandex"><div>Yandex Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_sidekick"><div>Sidekick</div></div>
+      <div class="check"><input type="checkbox" id="b_mullvadbrowser"><div>Mullvad Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_ecosia"><div>Ecosia</div></div>
+      <div class="check"><input type="checkbox" id="b_duckduckgo"><div>DuckDuckGo</div></div>
+      <div class="check"><input type="checkbox" id="b_k-meleon"><div>K-Meleon</div></div>
+      <div class="check"><input type="checkbox" id="b_midori"><div>Midori</div></div>
+      <div class="check"><input type="checkbox" id="b_min"><div>Min Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_qutebrowser"><div>qutebrowser</div></div>
+      <div class="check"><input type="checkbox" id="b_dooble"><div>Dooble</div></div>
+      <div class="check"><input type="checkbox" id="b_supermium"><div>Supermium</div></div>
+      <div class="check"><input type="checkbox" id="b_thorium"><div>Thorium</div></div>
+      <div class="check"><input type="checkbox" id="b_mercury"><div>Mercury</div></div>
+      <div class="check"><input type="checkbox" id="b_cromite"><div>Cromite</div></div>
+      <div class="check"><input type="checkbox" id="b_centbrowser"><div>Cent Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_catsxp"><div>CatsXP</div></div>
+      <div class="check"><input type="checkbox" id="b_decenbrowser"><div>Decentr</div></div>
+      <div class="check"><input type="checkbox" id="b_nortonneo"><div>Norton Neo</div></div>
+      <div class="check"><input type="checkbox" id="b_nortonbrowser"><div>Norton Private Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_securebrowser"><div>Secure Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_aolshield"><div>AOL Shield</div></div>
+      <div class="check"><input type="checkbox" id="b_safari"><div>Safari for Windows (legacy)</div></div>
+      <div class="check"><input type="checkbox" id="b_airmosaic"><div>AirMosaic</div></div>
+      <div class="check"><input type="checkbox" id="b_arora"><div>Arora</div></div>
+      <div class="check"><input type="checkbox" id="b_browzar"><div>Browzar</div></div>
+      <div class="check"><input type="checkbox" id="b_carbonyl"><div>Carbonyl</div></div>
+      <div class="check"><input type="checkbox" id="b_atlas"><div>ChatGPT Atlas</div></div>
+      <div class="check"><input type="checkbox" id="b_cliqz"><div>Cliqz</div></div>
+      <div class="check"><input type="checkbox" id="b_coowon"><div>Coowon</div></div>
+      <div class="check"><input type="checkbox" id="b_dillo"><div>Dillo</div></div>
+      <div class="check"><input type="checkbox" id="b_greenbrowser"><div>GreenBrowser</div></div>
+      <div class="check"><input type="checkbox" id="b_kirix"><div>Kirix Strata</div></div>
+      <div class="check"><input type="checkbox" id="b_qtweb"><div>QtWeb</div></div>
+      <div class="check"><input type="checkbox" id="b_redcore"><div>Redcore</div></div>
+      <div class="check"><input type="checkbox" id="b_rockmelt"><div>Rockmelt</div></div>
+      <div class="check"><input type="checkbox" id="b_salamweb"><div>SalamWeb</div></div>
+      <div class="check"><input type="checkbox" id="b_ulaa"><div>Ulaa</div></div>
+      <div class="check"><input type="checkbox" id="b_webbie"><div>WebbIE</div></div>
+      <div class="check"><input type="checkbox" id="b_aloha"><div>Aloha Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_amigo"><div>Amigo</div></div>
+      <div class="check"><input type="checkbox" id="b_amaya"><div>Amaya</div></div>
+      <div class="check"><input type="checkbox" id="b_aolexplorer"><div>AOL Explorer</div></div>
+      <div class="check"><input type="checkbox" id="b_beaker"><div>Beaker Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_blackhawk"><div>BlackHawk</div></div>
+      <div class="check"><input type="checkbox" id="b_colibri"><div>Colibri</div></div>
+      <div class="check"><input type="checkbox" id="b_coolnovo"><div>CoolNovo</div></div>
+      <div class="check"><input type="checkbox" id="b_cyberfox"><div>Cyberfox</div></div>
+      <div class="check"><input type="checkbox" id="b_dia"><div>Dia</div></div>
+      <div class="check"><input type="checkbox" id="b_flock"><div>Flock</div></div>
+      <div class="check"><input type="checkbox" id="b_ghost"><div>Ghost Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_helium"><div>Helium</div></div>
+      <div class="check"><input type="checkbox" id="b_icecat"><div>GNU IceCat</div></div>
+      <div class="check"><input type="checkbox" id="b_iceweasel"><div>Iceweasel</div></div>
+      <div class="check"><input type="checkbox" id="b_iridium"><div>Iridium</div></div>
+      <div class="check"><input type="checkbox" id="b_kinza"><div>Kinza</div></div>
+      <div class="check"><input type="checkbox" id="b_ladybird"><div>Ladybird</div></div>
+      <div class="check"><input type="checkbox" id="b_links"><div>Links</div></div>
+      <div class="check"><input type="checkbox" id="b_lynx"><div>Lynx</div></div>
+      <div class="check"><input type="checkbox" id="b_mosaic"><div>Mosaic</div></div>
+      <div class="check"><input type="checkbox" id="b_netscape"><div>Netscape Navigator</div></div>
+      <div class="check"><input type="checkbox" id="b_netsurf"><div>NetSurf</div></div>
+      <div class="check"><input type="checkbox" id="b_nimbus"><div>Nimbus</div></div>
+      <div class="check"><input type="checkbox" id="b_operaair"><div>Opera Air</div></div>
+      <div class="check"><input type="checkbox" id="b_operacrypto"><div>Opera Crypto Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_operaneon"><div>Opera Neon</div></div>
+      <div class="check"><input type="checkbox" id="b_phoenix"><div>Phoenix</div></div>
+      <div class="check"><input type="checkbox" id="b_polaris"><div>Polaris</div></div>
+      <div class="check"><input type="checkbox" id="b_polypane"><div>Polypane</div></div>
+      <div class="check"><input type="checkbox" id="b_puffin"><div>Puffin Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_roccat"><div>Roccat Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_serpent"><div>Serpent</div></div>
+      <div class="check"><input type="checkbox" id="b_servo"><div>Servo</div></div>
+      <div class="check"><input type="checkbox" id="b_shift"><div>Shift</div></div>
+      <div class="check"><input type="checkbox" id="b_sleipnir"><div>Sleipnir</div></div>
+      <div class="check"><input type="checkbox" id="b_stack"><div>Stack Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_superbird"><div>Superbird</div></div>
+      <div class="check"><input type="checkbox" id="b_tempest"><div>Tempest</div></div>
+      <div class="check"><input type="checkbox" id="b_urbrowser"><div>UR Browser</div></div>
+      <div class="check"><input type="checkbox" id="b_wavebox"><div>Wavebox</div></div>
+      <div class="check"><input type="checkbox" id="b_wexond"><div>Wexond</div></div>
+      <div class="check"><input type="checkbox" id="b_wyzo"><div>Wyzo</div></div>
+      <div class="check"><input type="checkbox" id="enforce"><div>Close other browsers automatically<small>Catalog 2026.12.06.1: 125 browser entries. Unchecked known browsers close within about 5 seconds while the service is running. Unknown browsers may not be detected. This rule stays active when content filtering is paused. Closing a browser can lose unsaved work.</small></div></div>
+      <div class="check"><input type="checkbox" id="tamper_on"><div>Alert me if the extension is turned off<small>Shows a warning here and sends an email if you set one up below. Usually catches it within about 30-60 seconds, not instantly &mdash; browsers deliberately limit how often an extension can check in.</small></div></div>
+      <div class="check"><input type="checkbox" id="kill_on_tamper"><div>Close that browser automatically when this happens<small>Forcibly closes the browser (losing any unsaved work in open tabs) the moment tampering is detected, instead of only alerting. Same ~30-60 second delay applies &mdash; this isn't instant.</small></div></div>
+    </section>
+
+    <section>
+      <h2>Email alerts</h2>
+      <p class="hint">Sent when the extension is disabled or the PIN is guessed wrong repeatedly.</p>
+      <label for="email_to">Send alerts to</label><input id="email_to" type="email" style="width:100%;max-width:360px">
+      <label for="smtp_host">Mail server</label>
+      <div class="row"><input id="smtp_host" type="text" placeholder="smtp.example.com"><input id="smtp_port" type="number" style="width:90px" value="587"></div>
+      <label for="smtp_user">Mail account</label><input id="smtp_user" type="text" style="width:100%;max-width:360px" autocomplete="off">
+      <label for="smtp_password">Mail password <span class="hint" id="pwnote"></span></label><input id="smtp_password" type="password" style="width:100%;max-width:360px" autocomplete="new-password">
+      <div class="row" style="margin-top:14px"><button id="saveAlerts">Save email settings</button><button id="testAlert" class="quiet">Send a test</button></div>
+      <p class="msg" id="alertMsg"></p>
+    </section>
+
+    <section>
+      <h2>Recent activity</h2>
+      <p class="hint">Only site names and what was detected are recorded. Images are never saved.</p>
+      <table><thead><tr><th>When</th><th>What</th><th>Where</th></tr></thead><tbody id="events"></tbody></table>
+    </section>
+
+    <section>
+      <h2>Change PIN</h2>
+      <label for="chpin">New PIN</label>
+      <div class="row"><input id="chpin" type="password" autocomplete="new-password"><button class="quiet" id="chBtn">Change PIN</button></div>
+      <p class="msg" id="chMsg"></p>
+    </section>
+
+    <section>
+      <h2>Remove everything</h2>
+      <p class="hint">Whoever holds this PIN can remove the filter completely â€” not just pause it. This stops the background service, removes the Windows task that restarts it, undoes the browser policies, and deletes the installed files and activity log. It does not uninstall the browser extension itself from each browser; after this runs, remove it from each browser's extensions page too (it will no longer be locked in place).</p>
+      <label for="removeConfirm">Type REMOVE to confirm</label>
+      <div class="row"><input id="removeConfirm" type="text" autocomplete="off" style="max-width:160px"><button id="removeBtn" style="background:#a3322f;border-color:#a3322f" disabled>Remove everything</button></div>
+      <p class="msg" id="removeMsg"></p>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let PIN = "", STATE = null;
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {
+    method: opts.body ? "POST" : "GET",
+    headers: { "Content-Type": "application/json", "X-PIN": PIN },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  let data = {};
+  try { data = await r.json(); } catch (e) {}
+  if (!r.ok) { const err = new Error(data.detail || r.statusText); err.status = r.status; throw err; }
+  return data;
+}
+const say = (id, text, isErr) => { const el = $(id); el.textContent = text || ""; el.classList.toggle("err", !!isErr); };
+const show = (id, on) => $(id).classList.toggle("hidden", !on);
+
+const KIND = {
+  blocked_image: "Image blocked", blocked_site: "Site blocked", tamper: "Extension not active",
+  tamper_resolved: "Extension back on", tamper_closed: "Browser closed (tampering)", pin_fail: "Wrong PIN", settings_changed: "Settings changed",
+  allowlist_add: "Site allowed", allowlist_remove: "Allowed site removed", custom_blocklist_add: "Site blocked by you",
+  custom_blocklist_remove: "Blocked site removed", browser_closed: "Browser closed", service_started: "Service started",
+  pin_set: "PIN set", pin_changed: "PIN changed", blocklist_updated: "Site list updated",
+};
+const WARN = new Set(["tamper", "tamper_closed", "pin_fail", "browser_closed"]);
+
+async function boot() {
+  const p = await fetch("/policy").then(r => r.json());
+  show("setup", !p.pin_set); show("lock", p.pin_set); show("app", false);
+  if (p.pin_set) $("pin").focus(); else $("newpin").focus();
+}
+
+$("setpin").onclick = async () => {
+  try { await api("/admin/setup", { body: { pin: $("newpin").value } }); PIN = $("newpin").value; await enter(); }
+  catch (e) { say("setupmsg", e.message, true); }
+};
+$("unlock").onclick = async () => {
+  PIN = $("pin").value;
+  try { await enter(); } catch (e) {
+    PIN = "";
+    say("lockmsg", e.status === 429 ? "Too many attempts. Wait a few minutes and try again." : "That PIN isn't right.", true);
+  }
+};
+$("pin").addEventListener("keydown", e => { if (e.key === "Enter") $("unlock").click(); });
+$("newpin").addEventListener("keydown", e => { if (e.key === "Enter") $("setpin").click(); });
+
+async function enter() {
+  await load();
+  show("setup", false); show("lock", false); show("app", true);
+}
+
+async function load() {
+  STATE = await api("/admin/state");
+  render();
+}
+
+function chips(id, items, listName) {
+  const ul = $(id); ul.replaceChildren();
+  if (!items.length) { const li = document.createElement("li"); li.textContent = "None yet"; li.style.padding = "3px 12px"; ul.append(li); return; }
+  items.forEach(d => {
+    const li = document.createElement("li"); li.append(d);
+    const b = document.createElement("button"); b.textContent = "Ã—"; b.title = "Remove " + d; b.setAttribute("aria-label", "Remove " + d);
+    b.onclick = () => listChange(listName, "remove", d);
+    li.append(b); ul.append(li);
+  });
+}
+
+function render() {
+  const s = STATE.settings;
+  $("statusText").textContent = s.enabled ? "Filtering is on" : "Filtering is paused";
+  $("dot").classList.toggle("off", !s.enabled);
+  $("toggle").textContent = s.enabled ? "Pause filtering" : "Turn filtering on";
+  const t = STATE.today;
+  $("today").textContent = `Today: ${t.blocked_image || 0} images and ${t.blocked_site || 0} sites blocked.` +
+    (STATE.classifier === "stub" ? " Image detection model is not loaded, so images are not being checked." : "");
+  $("strictness").value = s.strictness;
+  $("threshold").value = s.threshold; $("thval").textContent = Number(s.threshold).toFixed(2);
+  $("block_adult_sites").checked = s.block_adult_sites;
+  $("safesearch").checked = s.safesearch;
+  $("scan_video").checked = s.scan_video;
+  $("fail_mode").value = s.fail_mode;
+  chips("allowList", s.allowlist, "allowlist");
+  chips("blockList", s.custom_blocklist, "custom_blocklist");
+  $("listInfo").textContent = `${STATE.blocklist_size.toLocaleString()} adult domains in the list.`;
+  const allowed = new Set(s.browsers.allowed.map(x => x.replace(/\.exe$/, "")));
+  ["operagx", "opera", "aside", "chrome", "msedge", "firefox", "brave", "vivaldi", "chromium", "waterfox", "librewolf", "floorp", "zen", "palemoon", "basilisk", "seamonkey", "iexplore", "arc", "comet", "avastbrowser", "avgbrowser", "ccleanerbrowser", "slimjet", "slimbrowser", "iron", "maxthon", "falkon", "blisk", "epic", "torch", "coccoc", "whale", "qqbrowser", "ucbrowser", "360chrome", "360se", "sogouexplorer", "baidubrowser", "lunascape", "avant", "dragon", "icedragon", "otter-browser", "samsungbrowser", "yandex", "sidekick", "mullvadbrowser", "ecosia", "duckduckgo", "k-meleon", "midori", "min", "qutebrowser", "dooble", "supermium", "thorium", "mercury", "cromite", "centbrowser", "catsxp", "decenbrowser", "nortonneo", "nortonbrowser", "securebrowser", "aolshield", "safari", "airmosaic", "arora", "browzar", "carbonyl", "atlas", "cliqz", "coowon", "dillo", "greenbrowser", "kirix", "qtweb", "redcore", "rockmelt", "salamweb", "ulaa", "webbie", "aloha", "amigo", "amaya", "aolexplorer", "beaker", "blackhawk", "colibri", "coolnovo", "cyberfox", "dia", "flock", "ghost", "helium", "icecat", "iceweasel", "iridium", "kinza", "ladybird", "links", "lynx", "mosaic", "netscape", "netsurf", "nimbus", "operaair", "operacrypto", "operaneon", "phoenix", "polaris", "polypane", "puffin", "roccat", "serpent", "servo", "shift", "sleipnir", "stack", "superbird", "tempest", "urbrowser", "wavebox", "wexond", "wyzo"].forEach(b => $("b_" + b).checked = allowed.has(b));
+  const update = STATE.browser_catalog_update || {};
+  const lastUpdate = update.last_success ? new Date(update.last_success * 1000).toLocaleString() : "not yet completed";
+  const stale = !update.last_success || Date.now()/1000 - update.last_success > 36*3600;
+  $("browserUpdates").textContent = `Checks scheduled twice daily (03:00 and 15:00 Windows local time). Last successful refresh: ${lastUpdate}. Status: ${update.state || "unknown"}${stale ? " — overdue or not yet verified" : ""}. Supplemental rules: ${update.active_supplemental_rules || 0}. Candidates awaiting identity review: ${update.pending_count || 0}. Pending candidates are not automatically blocked by this updater.`;
+  const supplemental = $("supplementalBrowsers"); supplemental.replaceChildren();
+  for (const browser of STATE.supplemental_browsers || []) {
+    const label=document.createElement("label");label.className="check";
+    const box=document.createElement("input");box.type="checkbox";
+    box.checked=s.browsers.allowed.includes(browser.id+".exe");
+    box.onchange=()=>{const entries=new Set(STATE.settings.browsers.allowed);if(box.checked)entries.add(browser.id+".exe");else entries.delete(browser.id+".exe");save({browsers:{allowed:[...entries]}});};
+    label.append(box,document.createTextNode(browser.label+" (catalog update; check to approve)"));supplemental.append(label);
+  }
+  $("enforce").checked = s.browsers.enforce_allowed;
+  $("tamper_on").checked = s.tamper.enabled;
+  $("kill_on_tamper").checked = s.tamper.kill_on_detect;
+  $("email_to").value = s.alerts.email_to; $("smtp_host").value = s.alerts.smtp_host;
+  $("smtp_port").value = s.alerts.smtp_port; $("smtp_user").value = s.alerts.smtp_user;
+  $("pwnote").textContent = s.alerts.smtp_password_set ? "(saved; leave blank to keep it)" : "";
+
+  const tb = $("tamper");
+  if (STATE.open_tamper.length) {
+    tb.textContent = "The filter extension isn't active in " + STATE.open_tamper.join(", ") + ". It may have been disabled or removed.";
+    show("tamper", true);
+  } else show("tamper", false);
+
+  const body = $("events"); body.replaceChildren();
+  STATE.events.forEach(ev => {
+    const tr = document.createElement("tr");
+    const when = new Date(ev.ts * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    const what = (KIND[ev.kind] || ev.kind) + (ev.kind === "blocked_image" ? ` (${Math.round(ev.confidence * 100)}%)` : "");
+    const where = ev.host || ev.label || ev.detail || "";
+    [when, what, where].forEach((v, i) => { const td = document.createElement("td"); td.textContent = v; if (i === 1 && WARN.has(ev.kind)) td.className = "warn"; tr.append(td); });
+    body.append(tr);
+  });
+}
+
+async function save(patch, msgId) {
+  try { await api("/admin/settings", { body: patch }); await load(); if (msgId) say(msgId, "Saved."); }
+  catch (e) { if (msgId) say(msgId, e.message, true); else alert(e.message); }
+}
+
+$("toggle").onclick = () => save({ enabled: !STATE.settings.enabled });
+$("strictness").onchange = e => save({ strictness: e.target.value });
+$("threshold").oninput = e => { $("thval").textContent = Number(e.target.value).toFixed(2); };
+$("threshold").onchange = e => save({ threshold: +e.target.value });
+["block_adult_sites", "safesearch", "scan_video"].forEach(k => $(k).onchange = e => save({ [k]: e.target.checked }));
+$("fail_mode").onchange = e => save({ fail_mode: e.target.value });
+$("enforce").onchange = e => save({ browsers: { enforce_allowed: e.target.checked } });
+$("tamper_on").onchange = e => save({ tamper: { enabled: e.target.checked } });
+$("kill_on_tamper").onchange = e => save({ tamper: { kill_on_detect: e.target.checked } });
+["operagx", "opera", "aside", "chrome", "msedge", "firefox", "brave", "vivaldi", "chromium", "waterfox", "librewolf", "floorp", "zen", "palemoon", "basilisk", "seamonkey", "iexplore", "arc", "comet", "avastbrowser", "avgbrowser", "ccleanerbrowser", "slimjet", "slimbrowser", "iron", "maxthon", "falkon", "blisk", "epic", "torch", "coccoc", "whale", "qqbrowser", "ucbrowser", "360chrome", "360se", "sogouexplorer", "baidubrowser", "lunascape", "avant", "dragon", "icedragon", "otter-browser", "samsungbrowser", "yandex", "sidekick", "mullvadbrowser", "ecosia", "duckduckgo", "k-meleon", "midori", "min", "qutebrowser", "dooble", "supermium", "thorium", "mercury", "cromite", "centbrowser", "catsxp", "decenbrowser", "nortonneo", "nortonbrowser", "securebrowser", "aolshield", "safari", "airmosaic", "arora", "browzar", "carbonyl", "atlas", "cliqz", "coowon", "dillo", "greenbrowser", "kirix", "qtweb", "redcore", "rockmelt", "salamweb", "ulaa", "webbie", "aloha", "amigo", "amaya", "aolexplorer", "beaker", "blackhawk", "colibri", "coolnovo", "cyberfox", "dia", "flock", "ghost", "helium", "icecat", "iceweasel", "iridium", "kinza", "ladybird", "links", "lynx", "mosaic", "netscape", "netsurf", "nimbus", "operaair", "operacrypto", "operaneon", "phoenix", "polaris", "polypane", "puffin", "roccat", "serpent", "servo", "shift", "sleipnir", "stack", "superbird", "tempest", "urbrowser", "wavebox", "wexond", "wyzo"].forEach(b => $("b_" + b).onchange = () => {
+  const allowed = ["operagx", "opera", "aside", "chrome", "msedge", "firefox", "brave", "vivaldi", "chromium", "waterfox", "librewolf", "floorp", "zen", "palemoon", "basilisk", "seamonkey", "iexplore", "arc", "comet", "avastbrowser", "avgbrowser", "ccleanerbrowser", "slimjet", "slimbrowser", "iron", "maxthon", "falkon", "blisk", "epic", "torch", "coccoc", "whale", "qqbrowser", "ucbrowser", "360chrome", "360se", "sogouexplorer", "baidubrowser", "lunascape", "avant", "dragon", "icedragon", "otter-browser", "samsungbrowser", "yandex", "sidekick", "mullvadbrowser", "ecosia", "duckduckgo", "k-meleon", "midori", "min", "qutebrowser", "dooble", "supermium", "thorium", "mercury", "cromite", "centbrowser", "catsxp", "decenbrowser", "nortonneo", "nortonbrowser", "securebrowser", "aolshield", "safari", "airmosaic", "arora", "browzar", "carbonyl", "atlas", "cliqz", "coowon", "dillo", "greenbrowser", "kirix", "qtweb", "redcore", "rockmelt", "salamweb", "ulaa", "webbie", "aloha", "amigo", "amaya", "aolexplorer", "beaker", "blackhawk", "colibri", "coolnovo", "cyberfox", "dia", "flock", "ghost", "helium", "icecat", "iceweasel", "iridium", "kinza", "ladybird", "links", "lynx", "mosaic", "netscape", "netsurf", "nimbus", "operaair", "operacrypto", "operaneon", "phoenix", "polaris", "polypane", "puffin", "roccat", "serpent", "servo", "shift", "sleipnir", "stack", "superbird", "tempest", "urbrowser", "wavebox", "wexond", "wyzo"].filter(x => $("b_" + x).checked).map(x => x + ".exe");
+  const supplementalAllowed = STATE.settings.browsers.allowed.filter(x => x.startsWith("scoop."));
+  save({ browsers: { allowed: [...new Set([...allowed, ...supplementalAllowed])] } });
+});
+
+async function listChange(name, action, domain) {
+  const msgId = "listMsg";
+  try { await api("/admin/list", { body: { list: name, action, domain } }); await load(); say(msgId, action === "add" ? "Added." : "Removed."); }
+  catch (e) { say(msgId, e.message, true); }
+}
+$("allowAdd").onclick = () => { listChange("allowlist", "add", $("allowIn").value); $("allowIn").value = ""; };
+$("blockAdd").onclick = () => { listChange("custom_blocklist", "add", $("blockIn").value); $("blockIn").value = ""; };
+$("updList").onclick = async () => {
+  say("listMsg", "Downloadingâ€¦");
+  try { const r = await api("/admin/blocklist/update", { body: {} }); await load(); say("listMsg", `Updated: ${r.domains.toLocaleString()} domains.`); }
+  catch (e) { say("listMsg", e.message, true); }
+};
+
+$("saveAlerts").onclick = () => save({ alerts: {
+  email_to: $("email_to").value, smtp_host: $("smtp_host").value, smtp_port: +$("smtp_port").value || 587,
+  smtp_user: $("smtp_user").value, smtp_password: $("smtp_password").value,
+} }, "alertMsg").then(() => { $("smtp_password").value = ""; });
+$("testAlert").onclick = async () => {
+  try { const r = await api("/admin/test-alert", { body: {} }); say("alertMsg", r.sent ? "Test email is on its way." : "Email isn't set up yet. Fill in the address and mail server first.", !r.sent); }
+  catch (e) { say("alertMsg", e.message, true); }
+};
+$("chBtn").onclick = async () => {
+  try { await api("/admin/pin", { body: { new_pin: $("chpin").value } }); PIN = $("chpin").value; $("chpin").value = ""; say("chMsg", "PIN changed."); }
+  catch (e) { say("chMsg", e.message, true); }
+};
+
+$("removeConfirm").addEventListener("input", (e) => { $("removeBtn").disabled = e.target.value !== "REMOVE"; });
+$("removeBtn").onclick = async () => {
+  if (!confirm("This removes the filter completely, right now. This can't be undone from here. Continue?")) return;
+  say("removeMsg", "Removing\u2026");
+  try {
+    const r = await api("/admin/uninstall", { body: { confirm: "REMOVE" } });
+    say("removeMsg", r.message);
+    $("removeBtn").disabled = true;
+    $("removeConfirm").disabled = true;
+  } catch (e) { say("removeMsg", e.message, true); }
+};
+
+boot();
+setInterval(() => { if (PIN && !document.hidden) load().catch(() => {}); }, 20000);
+</script>
+</body>
+</html>

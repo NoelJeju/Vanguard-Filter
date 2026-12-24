@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site blocked</title>
+<style>
+  :root { --ink:#1b2620; --moss:#2c6b4b; --leaf:#dcebdf; --mist:#f4f7f3; --line:#cfd8d0; --muted:#5b6b62; --berry:#a3322f; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--mist); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { width:min(460px, 92vw); padding:24px 0; }
+  h1 { font:600 30px/1.2 "Iowan Old Style","Palatino Linotype",Georgia,serif; margin:0 0 10px; }
+  p { margin:0 0 14px; }
+  code { background:var(--leaf); padding:2px 7px; border-radius:4px; word-break:break-all; }
+  .muted { color:var(--muted); font-size:14px; }
+  details { margin-top:28px; border-top:1px solid var(--line); padding-top:14px; }
+  summary { cursor:pointer; font-weight:600; }
+  label { display:block; margin:14px 0 4px; font-weight:600; font-size:15px; }
+  input { font:inherit; padding:9px 11px; border:1px solid var(--line); border-radius:6px; width:100%; max-width:240px; }
+  .row { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  button { font:inherit; font-weight:600; padding:9px 16px; border-radius:6px; border:1px solid var(--moss); background:var(--moss); color:#fff; cursor:pointer; }
+  button.quiet { background:transparent; color:var(--moss); border-color:var(--line); }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline:3px solid #7fb896; outline-offset:2px; }
+  #msg { min-height:22px; font-size:14px; color:var(--berry); margin-top:10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">This site is blocked</h1>
+  <p id="desc"><code id="host"></code> is on the adult-site list, so it can't be opened on this computer.</p>
+  <div class="row"><button id="back" class="quiet">Go back</button></div>
+  <details>
+    <summary id="summary">Allow this site</summary>
+    <p class="muted" id="subdesc" style="margin-top:10px">Only the person who manages the filter should do this. Enter the PIN to add the site to the allowed list.</p>
+    <label for="pin">PIN</label>
+    <input id="pin" type="password" autocomplete="off">
+    <div class="row"><button id="allow">Allow site</button></div>
+    <p id="msg" role="status"></p>
+  </details>
+</main>
+<script src="blocked.js"></script>
+</body>
+</html>

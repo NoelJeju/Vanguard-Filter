@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "Vanguard Filter",
+  "version": "0.3.9",
+  "description": "Blur explicit images, block adult sites and apply SafeSearch. Requires the free Windows companion. Setup guide included.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "webNavigation",
+    "declarativeNetRequest",
+    "windows"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "safesearch",
+        "enabled": true,
+        "path": "rules/safesearch.json"
+      }
+    ]
+  },
+  "action": {
+    "default_title": "Vanguard Filter",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  }
+}

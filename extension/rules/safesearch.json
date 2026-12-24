@@ -1,0 +1,49 @@
+[
+  {
+    "id": 1, "priority": 2,
+    "action": { "type": "allow" },
+    "condition": { "regexFilter": "^https?://(www\\.)?google\\.[a-z.]{2,}/search.*[?&]safe=active", "resourceTypes": ["main_frame"] }
+  },
+  {
+    "id": 2, "priority": 1,
+    "action": { "type": "redirect", "redirect": { "transform": { "queryTransform": { "addOrReplaceParams": [{ "key": "safe", "value": "active" }] } } } },
+    "condition": { "regexFilter": "^https?://(www\\.)?google\\.[a-z.]{2,}/search", "resourceTypes": ["main_frame"] }
+  },
+  {
+    "id": 3, "priority": 2,
+    "action": { "type": "allow" },
+    "condition": { "regexFilter": "^https?://(www\\.)?bing\\.com/.*[?&]adlt=strict", "resourceTypes": ["main_frame"] }
+  },
+  {
+    "id": 4, "priority": 1,
+    "action": { "type": "redirect", "redirect": { "transform": { "queryTransform": { "addOrReplaceParams": [{ "key": "adlt", "value": "strict" }] } } } },
+    "condition": { "regexFilter": "^https?://(www\\.)?bing\\.com/(search|images|videos)", "resourceTypes": ["main_frame"] }
+  },
+  {
+    "id": 5, "priority": 2,
+    "action": { "type": "allow" },
+    "condition": { "regexFilter": "^https?://(www\\.)?duckduckgo\\.com/.*[?&]kp=1", "resourceTypes": ["main_frame"] }
+  },
+  {
+    "id": 6, "priority": 1,
+    "action": { "type": "redirect", "redirect": { "transform": { "queryTransform": { "addOrReplaceParams": [{ "key": "kp", "value": "1" }] } } } },
+    "condition": { "regexFilter": "^https?://(www\\.)?duckduckgo\\.com/(\\?|html/?\\?|lite/?\\?)", "resourceTypes": ["main_frame"] }
+  },
+  {
+    "id": 7, "priority": 1,
+    "action": { "type": "modifyHeaders", "requestHeaders": [{ "header": "YouTube-Restrict", "operation": "set", "value": "Moderate" }] },
+    "condition": {
+      "requestDomains": ["youtube.com", "youtube-nocookie.com", "youtubei.googleapis.com", "youtube.googleapis.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 8, "priority": 1,
+    "action": { "type": "modifyHeaders", "requestHeaders": [{ "header": "YouTube-Restrict", "operation": "set", "value": "Moderate" }] },
+    "condition": {
+      "requestDomains": ["youtube.com", "youtube-nocookie.com", "youtubei.googleapis.com", "youtube.googleapis.com"],
+      "excludedInitiatorDomains": ["google.com"],
+      "resourceTypes": ["sub_frame", "xmlhttprequest", "other"]
+    }
+  }
+]

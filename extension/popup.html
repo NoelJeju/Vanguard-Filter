@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  body { width: 320px; margin: 0; padding: 16px; font: 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; color: #1b2620; background: #f4f7f3; }
+  h1 { font: 600 17px/1.2 "Iowan Old Style","Palatino Linotype",Georgia,serif; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #2c6b4b; flex: none; }
+  .dot.warn { background: #b9770e; } .dot.bad { background: #a3322f; }
+  p { margin: 0 0 10px; color: #5b6b62; }
+  button { font: inherit; font-weight: 600; width: 100%; margin-top: 8px; padding: 8px; border-radius: 6px; border: 1px solid #cfd8d0; background: transparent; color: #1f4f37; cursor: pointer; }
+  button:hover { background: #dcebdf; } button:focus-visible { outline: 3px solid #7fb896; outline-offset: 2px; }
+</style>
+</head>
+<body>
+  <h1><span class="dot" id="dot"></span><span id="title">Checking…</span></h1>
+  <p id="detail" aria-live="polite"></p>
+  <p id="protection" aria-live="polite" hidden></p>
+  <p id="last-close" hidden></p>
+  <button id="download" hidden>Companion setup</button>
+  <button id="setup">Setup instructions &amp; help</button>
+  <button id="retry">Retry connection</button>
+  <button id="open" disabled>Open settings</button>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,1406 @@
+{
+  "schema": 1,
+  "version": "2026.12.06.1",
+  "browsers": [
+    {
+      "id": "operagx",
+      "label": "Opera GX",
+      "names": [
+        "opera.exe"
+      ],
+      "products": [
+        "Opera GX Internet Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "opera",
+      "label": "Opera (standard)",
+      "names": [
+        "opera.exe"
+      ],
+      "products": [
+        "Opera Internet Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "aside",
+      "label": "Aside",
+      "names": [
+        "aside.exe"
+      ],
+      "products": [
+        "Aside",
+        "Aside Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "chrome",
+      "label": "Google Chrome",
+      "names": [
+        "chrome.exe"
+      ],
+      "products": [
+        "Google Chrome"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "msedge",
+      "label": "Microsoft Edge",
+      "names": [
+        "msedge.exe"
+      ],
+      "products": [
+        "Microsoft Edge"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "firefox",
+      "label": "Mozilla Firefox / Tor Browser",
+      "names": [
+        "firefox.exe"
+      ],
+      "products": [
+        "Firefox",
+        "Tor Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "brave",
+      "label": "Brave",
+      "names": [
+        "brave.exe"
+      ],
+      "products": [
+        "Brave Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "vivaldi",
+      "label": "Vivaldi",
+      "names": [
+        "vivaldi.exe"
+      ],
+      "products": [
+        "Vivaldi"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "chromium",
+      "label": "Chromium",
+      "names": [
+        "chromium.exe"
+      ],
+      "products": [
+        "Chromium"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "waterfox",
+      "label": "Waterfox",
+      "names": [
+        "waterfox.exe"
+      ],
+      "products": [
+        "Waterfox"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "librewolf",
+      "label": "LibreWolf",
+      "names": [
+        "librewolf.exe"
+      ],
+      "products": [
+        "LibreWolf"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "floorp",
+      "label": "Floorp",
+      "names": [
+        "floorp.exe"
+      ],
+      "products": [
+        "Floorp"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "zen",
+      "label": "Zen Browser",
+      "names": [
+        "zen.exe"
+      ],
+      "products": [
+        "Zen Browser",
+        "Zen"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "palemoon",
+      "label": "Pale Moon",
+      "names": [
+        "palemoon.exe"
+      ],
+      "products": [
+        "Pale Moon"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "basilisk",
+      "label": "Basilisk",
+      "names": [
+        "basilisk.exe"
+      ],
+      "products": [
+        "Basilisk"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "seamonkey",
+      "label": "SeaMonkey",
+      "names": [
+        "seamonkey.exe"
+      ],
+      "products": [
+        "SeaMonkey"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "iexplore",
+      "label": "Internet Explorer",
+      "names": [
+        "iexplore.exe"
+      ],
+      "products": [
+        "Internet Explorer"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "arc",
+      "label": "Arc",
+      "names": [
+        "arc.exe"
+      ],
+      "products": [
+        "Arc"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "comet",
+      "label": "Comet",
+      "names": [
+        "comet.exe"
+      ],
+      "products": [
+        "Comet"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "avastbrowser",
+      "label": "Avast Secure Browser",
+      "names": [
+        "avastbrowser.exe"
+      ],
+      "products": [
+        "Avast Secure Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "avgbrowser",
+      "label": "AVG Secure Browser",
+      "names": [
+        "avgbrowser.exe"
+      ],
+      "products": [
+        "AVG Secure Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "ccleanerbrowser",
+      "label": "CCleaner Browser",
+      "names": [
+        "ccleanerbrowser.exe"
+      ],
+      "products": [
+        "CCleaner Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "slimjet",
+      "label": "Slimjet",
+      "names": [
+        "slimjet.exe"
+      ],
+      "products": [
+        "Slimjet"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "slimbrowser",
+      "label": "SlimBrowser",
+      "names": [
+        "slimbrowser.exe"
+      ],
+      "products": [
+        "SlimBrowser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "iron",
+      "label": "SRWare Iron",
+      "names": [
+        "iron.exe"
+      ],
+      "products": [
+        "SRWare Iron",
+        "Iron"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "maxthon",
+      "label": "Maxthon",
+      "names": [
+        "maxthon.exe"
+      ],
+      "products": [
+        "Maxthon",
+        "Maxthon Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "falkon",
+      "label": "Falkon",
+      "names": [
+        "falkon.exe"
+      ],
+      "products": [
+        "Falkon"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "blisk",
+      "label": "Blisk",
+      "names": [
+        "blisk.exe"
+      ],
+      "products": [
+        "Blisk"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "epic",
+      "label": "Epic Privacy Browser",
+      "names": [
+        "epic.exe"
+      ],
+      "products": [
+        "Epic Privacy Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "torch",
+      "label": "Torch",
+      "names": [
+        "torch.exe"
+      ],
+      "products": [
+        "Torch"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "coccoc",
+      "label": "Coc Coc",
+      "names": [
+        "coccoc.exe"
+      ],
+      "products": [
+        "CocCoc"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "whale",
+      "label": "Naver Whale",
+      "names": [
+        "whale.exe"
+      ],
+      "products": [
+        "Whale"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "qqbrowser",
+      "label": "QQ Browser",
+      "names": [
+        "qqbrowser.exe"
+      ],
+      "products": [
+        "QQBrowser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "ucbrowser",
+      "label": "UC Browser",
+      "names": [
+        "ucbrowser.exe"
+      ],
+      "products": [
+        "UC Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "360chrome",
+      "label": "360 Chrome",
+      "names": [
+        "360chrome.exe"
+      ],
+      "products": [
+        "360Chrome"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "360se",
+      "label": "360 Secure Browser",
+      "names": [
+        "360se.exe"
+      ],
+      "products": [
+        "360 Secure Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "sogouexplorer",
+      "label": "Sogou Browser",
+      "names": [
+        "sogouexplorer.exe"
+      ],
+      "products": [
+        "Sogou Explorer"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "baidubrowser",
+      "label": "Baidu Browser",
+      "names": [
+        "baidubrowser.exe"
+      ],
+      "products": [
+        "Baidu Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "lunascape",
+      "label": "Lunascape",
+      "names": [
+        "lunascape.exe"
+      ],
+      "products": [
+        "Lunascape"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "avant",
+      "label": "Avant Browser",
+      "names": [
+        "avant.exe"
+      ],
+      "products": [
+        "Avant Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "dragon",
+      "label": "Comodo Dragon",
+      "names": [
+        "dragon.exe"
+      ],
+      "products": [
+        "COMODO Dragon"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "icedragon",
+      "label": "Comodo IceDragon",
+      "names": [
+        "icedragon.exe"
+      ],
+      "products": [
+        "Comodo IceDragon"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "otter-browser",
+      "label": "Otter Browser",
+      "names": [
+        "otter-browser.exe"
+      ],
+      "products": [
+        "Otter Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "samsungbrowser",
+      "label": "Samsung Browser",
+      "names": [
+        "samsungbrowser.exe"
+      ],
+      "products": [
+        "Samsung Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "yandex",
+      "label": "Yandex Browser",
+      "names": [
+        "browser.exe"
+      ],
+      "products": [
+        "Yandex",
+        "Yandex Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "sidekick",
+      "label": "Sidekick",
+      "names": [
+        "sidekick.exe"
+      ],
+      "products": [
+        "Sidekick"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "mullvadbrowser",
+      "label": "Mullvad Browser",
+      "names": [
+        "mullvadbrowser.exe"
+      ],
+      "products": [
+        "Mullvad Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "ecosia",
+      "label": "Ecosia",
+      "names": [
+        "ecosia.exe"
+      ],
+      "products": [
+        "Ecosia"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "duckduckgo",
+      "label": "DuckDuckGo",
+      "names": [
+        "duckduckgo.exe"
+      ],
+      "products": [
+        "DuckDuckGo"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "k-meleon",
+      "label": "K-Meleon",
+      "names": [
+        "k-meleon.exe"
+      ],
+      "products": [
+        "K-Meleon"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "midori",
+      "label": "Midori",
+      "names": [
+        "midori.exe"
+      ],
+      "products": [
+        "Midori"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "min",
+      "label": "Min Browser",
+      "names": [
+        "min.exe"
+      ],
+      "products": [
+        "Min"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "qutebrowser",
+      "label": "qutebrowser",
+      "names": [
+        "qutebrowser.exe"
+      ],
+      "products": [
+        "qutebrowser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "dooble",
+      "label": "Dooble",
+      "names": [
+        "dooble.exe"
+      ],
+      "products": [
+        "Dooble"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "supermium",
+      "label": "Supermium",
+      "names": [
+        "supermium.exe"
+      ],
+      "products": [
+        "Supermium"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "thorium",
+      "label": "Thorium",
+      "names": [
+        "thorium.exe"
+      ],
+      "products": [
+        "Thorium"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "mercury",
+      "label": "Mercury",
+      "names": [
+        "mercury.exe"
+      ],
+      "products": [
+        "Mercury"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "cromite",
+      "label": "Cromite",
+      "names": [
+        "cromite.exe"
+      ],
+      "products": [
+        "Cromite"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "centbrowser",
+      "label": "Cent Browser",
+      "names": [
+        "centbrowser.exe"
+      ],
+      "products": [
+        "Cent Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "catsxp",
+      "label": "CatsXP",
+      "names": [
+        "catsxp.exe"
+      ],
+      "products": [
+        "Catsxp"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "decenbrowser",
+      "label": "Decentr",
+      "names": [
+        "decenbrowser.exe"
+      ],
+      "products": [
+        "Decentr"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "nortonbrowser",
+      "label": "Norton Private Browser",
+      "names": [
+        "nortonbrowser.exe"
+      ],
+      "products": [
+        "Norton Private Browser"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "securebrowser",
+      "label": "Secure Browser",
+      "names": [
+        "securebrowser.exe"
+      ],
+      "products": [
+        "Avast Secure Browser",
+        "AVG Secure Browser",
+        "Norton Private Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "aolshield",
+      "label": "AOL Shield",
+      "names": [
+        "aolshield.exe"
+      ],
+      "products": [
+        "AOL Shield",
+        "AOL Shield Pro"
+      ],
+      "require_product": false
+    },
+    {
+      "id": "safari",
+      "label": "Safari for Windows (legacy)",
+      "names": [
+        "safari.exe"
+      ],
+      "products": [
+        "Safari"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "airmosaic",
+      "label": "AirMosaic",
+      "names": [
+        "airmosaic.exe"
+      ],
+      "products": [
+        "AirMosaic"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "arora",
+      "label": "Arora",
+      "names": [
+        "arora.exe"
+      ],
+      "products": [
+        "Arora"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "browzar",
+      "label": "Browzar",
+      "names": [
+        "browzar.exe"
+      ],
+      "products": [
+        "Browzar"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "carbonyl",
+      "label": "Carbonyl",
+      "names": [
+        "carbonyl.exe"
+      ],
+      "products": [
+        "Carbonyl"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "atlas",
+      "label": "ChatGPT Atlas",
+      "names": [
+        "atlas.exe"
+      ],
+      "products": [
+        "ChatGPT Atlas"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "cliqz",
+      "label": "Cliqz",
+      "names": [
+        "cliqz.exe"
+      ],
+      "products": [
+        "Cliqz"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "coowon",
+      "label": "Coowon",
+      "names": [
+        "coowon.exe"
+      ],
+      "products": [
+        "Coowon"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "dillo",
+      "label": "Dillo",
+      "names": [
+        "dillo.exe"
+      ],
+      "products": [
+        "Dillo"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "greenbrowser",
+      "label": "GreenBrowser",
+      "names": [
+        "greenbrowser.exe"
+      ],
+      "products": [
+        "GreenBrowser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "kirix",
+      "label": "Kirix Strata",
+      "names": [
+        "strata.exe"
+      ],
+      "products": [
+        "Kirix Strata"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "qtweb",
+      "label": "QtWeb",
+      "names": [
+        "qtweb.exe"
+      ],
+      "products": [
+        "QtWeb"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "redcore",
+      "label": "Redcore",
+      "names": [
+        "redcore.exe"
+      ],
+      "products": [
+        "Redcore"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "rockmelt",
+      "label": "Rockmelt",
+      "names": [
+        "rockmelt.exe"
+      ],
+      "products": [
+        "RockMelt"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "salamweb",
+      "label": "SalamWeb",
+      "names": [
+        "salamweb.exe"
+      ],
+      "products": [
+        "SalamWeb"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "ulaa",
+      "label": "Ulaa",
+      "names": [
+        "ulaa.exe"
+      ],
+      "products": [
+        "Ulaa"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "webbie",
+      "label": "WebbIE",
+      "names": [
+        "webbie.exe"
+      ],
+      "products": [
+        "WebbIE",
+        "WebbIE Web Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "aloha",
+      "label": "Aloha Browser",
+      "names": [
+        "aloha.exe"
+      ],
+      "products": [
+        "Aloha Browser",
+        "Aloha"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "amigo",
+      "label": "Amigo",
+      "names": [
+        "amigo.exe"
+      ],
+      "products": [
+        "Amigo"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "amaya",
+      "label": "Amaya",
+      "names": [
+        "amaya.exe"
+      ],
+      "products": [
+        "Amaya"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "aolexplorer",
+      "label": "AOL Explorer",
+      "names": [
+        "aolbrowser.exe"
+      ],
+      "products": [
+        "AOL Explorer",
+        "AOL Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "beaker",
+      "label": "Beaker Browser",
+      "names": [
+        "beaker.exe"
+      ],
+      "products": [
+        "Beaker Browser",
+        "Beaker"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "blackhawk",
+      "label": "BlackHawk",
+      "names": [
+        "blackhawk.exe"
+      ],
+      "products": [
+        "BlackHawk"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "colibri",
+      "label": "Colibri",
+      "names": [
+        "colibri.exe"
+      ],
+      "products": [
+        "Colibri"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "coolnovo",
+      "label": "CoolNovo",
+      "names": [
+        "chromeplus.exe",
+        "coolnovo.exe"
+      ],
+      "products": [
+        "CoolNovo",
+        "ChromePlus"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "cyberfox",
+      "label": "Cyberfox",
+      "names": [
+        "cyberfox.exe"
+      ],
+      "products": [
+        "Cyberfox"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "dia",
+      "label": "Dia",
+      "names": [
+        "dia.exe"
+      ],
+      "products": [
+        "Dia"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "flock",
+      "label": "Flock",
+      "names": [
+        "flock.exe"
+      ],
+      "products": [
+        "Flock"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "ghost",
+      "label": "Ghost Browser",
+      "names": [
+        "ghost.exe"
+      ],
+      "products": [
+        "Ghost Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "helium",
+      "label": "Helium",
+      "names": [
+        "helium.exe"
+      ],
+      "products": [
+        "Helium"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "icecat",
+      "label": "GNU IceCat",
+      "names": [
+        "icecat.exe"
+      ],
+      "products": [
+        "GNU IceCat",
+        "IceCat"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "iceweasel",
+      "label": "Iceweasel",
+      "names": [
+        "iceweasel.exe"
+      ],
+      "products": [
+        "Iceweasel"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "iridium",
+      "label": "Iridium",
+      "names": [
+        "iridium.exe"
+      ],
+      "products": [
+        "Iridium"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "kinza",
+      "label": "Kinza",
+      "names": [
+        "kinza.exe"
+      ],
+      "products": [
+        "Kinza"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "ladybird",
+      "label": "Ladybird",
+      "names": [
+        "ladybird.exe"
+      ],
+      "products": [
+        "Ladybird"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "links",
+      "label": "Links",
+      "names": [
+        "links.exe"
+      ],
+      "products": [
+        "Links"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "lynx",
+      "label": "Lynx",
+      "names": [
+        "lynx.exe"
+      ],
+      "products": [
+        "Lynx"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "mosaic",
+      "label": "Mosaic",
+      "names": [
+        "mosaic.exe"
+      ],
+      "products": [
+        "NCSA Mosaic",
+        "Mosaic"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "netscape",
+      "label": "Netscape Navigator",
+      "names": [
+        "netscape.exe",
+        "navigator.exe"
+      ],
+      "products": [
+        "Netscape",
+        "Netscape Navigator"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "netsurf",
+      "label": "NetSurf",
+      "names": [
+        "netsurf.exe"
+      ],
+      "products": [
+        "NetSurf"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "nimbus",
+      "label": "Nimbus",
+      "names": [
+        "nimbus.exe"
+      ],
+      "products": [
+        "Nimbus Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "operaair",
+      "label": "Opera Air",
+      "names": [
+        "opera.exe"
+      ],
+      "products": [
+        "Opera Air Internet Browser",
+        "Opera Air"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "operacrypto",
+      "label": "Opera Crypto Browser",
+      "names": [
+        "opera.exe"
+      ],
+      "products": [
+        "Opera Crypto Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "operaneon",
+      "label": "Opera Neon",
+      "names": [
+        "neon.exe",
+        "opera.exe"
+      ],
+      "products": [
+        "Opera Neon",
+        "Opera Neon Internet Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "phoenix",
+      "label": "Phoenix",
+      "names": [
+        "phoenix.exe"
+      ],
+      "products": [
+        "Phoenix Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "polaris",
+      "label": "Polaris",
+      "names": [
+        "polaris.exe"
+      ],
+      "products": [
+        "Polaris Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "polypane",
+      "label": "Polypane",
+      "names": [
+        "polypane.exe"
+      ],
+      "products": [
+        "Polypane"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "puffin",
+      "label": "Puffin Browser",
+      "names": [
+        "puffin.exe",
+        "puffinsecurebrowser.exe"
+      ],
+      "products": [
+        "Puffin",
+        "Puffin Secure Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "roccat",
+      "label": "Roccat Browser",
+      "names": [
+        "roccat.exe"
+      ],
+      "products": [
+        "Roccat Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "serpent",
+      "label": "Serpent",
+      "names": [
+        "serpent.exe"
+      ],
+      "products": [
+        "Serpent"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "servo",
+      "label": "Servo",
+      "names": [
+        "servo.exe"
+      ],
+      "products": [
+        "Servo"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "shift",
+      "label": "Shift",
+      "names": [
+        "shift.exe"
+      ],
+      "products": [
+        "Shift"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "sleipnir",
+      "label": "Sleipnir",
+      "names": [
+        "sleipnir.exe"
+      ],
+      "products": [
+        "Sleipnir"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "stack",
+      "label": "Stack Browser",
+      "names": [
+        "stack.exe"
+      ],
+      "products": [
+        "Stack",
+        "Stack Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "superbird",
+      "label": "Superbird",
+      "names": [
+        "superbird.exe"
+      ],
+      "products": [
+        "Superbird"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "tempest",
+      "label": "Tempest",
+      "names": [
+        "tempest.exe"
+      ],
+      "products": [
+        "Tempest"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "urbrowser",
+      "label": "UR Browser",
+      "names": [
+        "urbrowser.exe"
+      ],
+      "products": [
+        "UR Browser"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "wavebox",
+      "label": "Wavebox",
+      "names": [
+        "wavebox.exe"
+      ],
+      "products": [
+        "Wavebox"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "wexond",
+      "label": "Wexond",
+      "names": [
+        "wexond.exe"
+      ],
+      "products": [
+        "Wexond"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "wyzo",
+      "label": "Wyzo",
+      "names": [
+        "wyzo.exe"
+      ],
+      "products": [
+        "Wyzo"
+      ],
+      "require_product": true
+    },
+    {
+      "id": "nortonneo",
+      "label": "Norton Neo",
+      "names": [
+        "neo.exe"
+      ],
+      "products": [
+        "Neo"
+      ],
+      "require_product": true
+    }
+  ]
+}

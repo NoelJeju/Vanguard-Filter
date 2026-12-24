@@ -1,0 +1,110 @@
+#Requires -RunAsAdministrator
+<#
+.SYNOPSIS
+  Installs the filter service so it starts at boot, runs as SYSTEM, and can't be stopped or edited by a standard user.
+#>
+param(
+  [string]$InstallDir = "$env:ProgramFiles\LocalContentFilter",
+  [string]$DataDir    = "$env:ProgramData\LocalContentFilter"
+)
+$ErrorActionPreference = "Stop"
+$src = Split-Path -Parent $PSScriptRoot
+
+New-Item -ItemType Directory -Force -Path $InstallDir, $DataDir | Out-Null
+# Stop the separate guard while its files are being upgraded.
+$operaGuardPresent = [bool](Get-ScheduledTask -TaskName 'VanguardOperaSettingsGuard' -ErrorAction SilentlyContinue)
+try {
+if ($operaGuardPresent) { Stop-ScheduledTask -TaskName 'VanguardOperaSettingsGuard' -ErrorAction SilentlyContinue }
+# Stop old service before upgrading its Python code; preserve user settings in ProgramData.
+Disable-ScheduledTask -TaskName 'VanguardHealthWatchdog' -ErrorAction SilentlyContinue | Out-Null
+Stop-ScheduledTask -TaskName 'VanguardHealthWatchdog' -ErrorAction SilentlyContinue
+Stop-ScheduledTask -TaskName 'LocalContentFilter' -ErrorAction SilentlyContinue
+. (Join-Path $PSScriptRoot 'stop_filter_processes.ps1')
+Stop-VanguardFilterProcesses -InstallDir $InstallDir
+Start-Sleep -Seconds 2
+robocopy $src $InstallDir /E /XD .venv data tests node_modules __pycache__ .git /NFL /NDL /NJH /NJS | Out-Null
+if ($LASTEXITCODE -ge 8) { throw "Copy failed (robocopy exit code $LASTEXITCODE)" }
+
+$py = Join-Path $InstallDir ".venv\Scripts\python.exe"
+if (-not (Test-Path $py)) { py -3 -m venv (Join-Path $InstallDir ".venv") }
+if (-not (Test-Path $py)) { throw 'Python virtual environment creation failed.' }
+& $py -m pip install --only-binary=:all: -r (Join-Path $InstallDir "requirements.txt")
+if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed. Fix the error above and rerun this installer.' }
+
+# Standard users may run the code but not change it; only SYSTEM/Administrators can touch settings and the PIN.
+icacls $InstallDir /inheritance:r /grant:r "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F" "Users:(OI)(CI)RX" | Out-Null
+icacls $DataDir    /inheritance:r /grant:r "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F" | Out-Null
+
+# Redirect output to a log file -- without this, a crash or startup failure is invisible
+# (Task Scheduler shows "Running" even if the process silently failed inside).
+$logFile = Join-Path $DataDir "service.log"
+$cmdArgs = "/c set `"LCF_DATA_DIR=$DataDir`" && `"$py`" -m lcf >> `"$logFile`" 2>&1"
+$action    = New-ScheduledTaskAction -Execute "cmd.exe" -Argument $cmdArgs -WorkingDirectory $InstallDir
+$atBoot    = New-ScheduledTaskTrigger -AtStartup
+$watchdog  = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
+$principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
+$settings  = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) `
+             -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable `
+             -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName "LocalContentFilter" -Action $action -Trigger @($atBoot, $watchdog) `
+  -Principal $principal -Settings $settings -Force | Out-Null
+Start-ScheduledTask -TaskName "LocalContentFilter"
+
+# Continuous health watchdog, with boot and periodic fallback triggers.
+$checkScript = Join-Path $InstallDir 'scripts\watchdog.ps1'
+$checkAction = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + $checkScript + '"')
+$checkTrigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 1)
+$checkSettings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName 'VanguardHealthWatchdog' -Action $checkAction -Trigger @($atBoot, $checkTrigger) -Principal $principal -Settings $checkSettings -Force | Out-Null
+Start-ScheduledTask -TaskName 'VanguardHealthWatchdog'
+
+
+# Confirm the service actually came up running THIS install's code, not a stale process
+# left over from before (see the Stop-ScheduledTask step above for why that could happen).
+$expectedVersion = (Select-String -Path (Join-Path $InstallDir "lcf\config.py") -Pattern 'APP_VERSION = "([^"]+)"').Matches[0].Groups[1].Value
+Start-Sleep -Seconds 3
+$ok = $false
+for ($i = 0; $i -lt 20; $i++) {
+  try {
+    $health = Invoke-RestMethod -Uri "http://127.0.0.1:8765/health" -TimeoutSec 3
+    if ($health.ok -eq $true -and $health.version -eq $expectedVersion) { $ok = $true; break }
+    Write-Warning "Service responded with version $($health.version), expected $expectedVersion -- still starting up, retrying..."
+  } catch { }
+  Start-Sleep -Seconds 2
+}
+
+Write-Host ""
+if ($ok) {
+  if ($health.classifier -ne 'nudenet') { throw 'Expected the local NudeNet classifier.' }
+  $probe = Join-Path $InstallDir 'extension\icons\icon128.png'
+  try {
+    $response = Invoke-RestMethod -Uri 'http://127.0.0.1:8765/classify' -Method Post -InFile $probe -ContentType 'image/png' -TimeoutSec 60
+    if ($response.label -eq 'disabled') {
+        Push-Location $InstallDir
+        try {
+            & $py -c "from lcf import classifier as c; import sys,pathlib; data=pathlib.Path(sys.argv[1]).read_bytes(); assert c.backend_name()=='nudenet' and c.decode_image(data) is not None and c.classify(data,'standard',0.55)['label']=='safe'" $probe
+            if ($LASTEXITCODE -ne 0) { throw 'Local classifier check failed' }
+        } finally { Pop-Location }
+    } elseif ($response.label -ne 'safe' -or $response.blocked -ne $false) { throw 'Unexpected image result.' }
+  } catch { throw "The image check failed. Check the Microsoft Visual C++ x64 runtime and review $logFile before relying on filtering. $_" }
+  Write-Host 'Local image check passed.'
+  Write-Host "Installed and confirmed running version $expectedVersion." -ForegroundColor Green
+} else {
+  Write-Warning "Could not confirm the service is running the new version ($expectedVersion). It may still be starting, or an old process may not have fully stopped."
+  throw "Service health verification failed. Read $logFile and rerun the installer after fixing the error."
+}
+Write-Host "Open http://127.0.0.1:8765/ now and choose a PIN, if you haven't already."
+Write-Host "After setup, follow START HERE.html to connect your browser."
+Write-Host "Automatic recovery installed: VanguardHealthWatchdog checks health every 3 seconds (plus request time)."
+Write-Host "If the dashboard won't load, check $logFile for the actual error."
+
+ $action=New-ScheduledTaskAction -Execute $py -Argument ('"'+(Join-Path $InstallDir 'lcf\browser_catalog_updater.py')+'"')
+ $principal=New-ScheduledTaskPrincipal -UserId SYSTEM -LogonType ServiceAccount -RunLevel Highest
+ $taskSettings=New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 15) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 30) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+ $triggers=@((New-ScheduledTaskTrigger -Daily -At '03:00'),(New-ScheduledTaskTrigger -Daily -At '15:00'),(New-ScheduledTaskTrigger -AtStartup))
+ Register-ScheduledTask -TaskName 'VanguardBrowserCatalogUpdate' -Action $action -Principal $principal -Settings $taskSettings -Trigger $triggers -Force | Out-Null
+ Start-ScheduledTask 'VanguardBrowserCatalogUpdate'
+
+} finally {
+ if ($operaGuardPresent) { Start-ScheduledTask -TaskName 'VanguardOperaSettingsGuard' }
+}

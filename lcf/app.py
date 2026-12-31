@@ -1,6 +1,9 @@
+import json
+import logging
 import re
 import time
 from contextlib import asynccontextmanager
+from http.client import HTTPConnection, HTTPException as HTTPProtocolError
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -8,21 +11,34 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 
-from . import alerts, blocklist, classifier, config, events, monitor, security, selfremove
+from . import alerts, blocklist, config, events, monitor, security, selfremove
 
 from . import opera_guard, guard_status, browser_catalog
+from .media_events import start_receiver
 
-MAX_IMAGE = 8 * 1024 * 1024
 BROWSER_FAMILIES = {"chromium", "edge", "opera", "firefox"}
 DASHBOARD = Path(__file__).with_name("dashboard.html")
 
 
 @asynccontextmanager
 async def lifespan(app):
+    try:
+        config.publish_media_policy()
+    except OSError:
+        logging.exception("Media policy publication pending")
+    sid_file = config.data_dir() / "worker.sid"
+    receiver = None
+    if sid_file.exists():
+        try:
+            receiver = start_receiver(sid_file.read_text("ascii").strip(), events.log)
+        except Exception:
+            logging.exception("Media audit channel unavailable")
     monitor.start()
     events.log("service_started", detail=f"v{config.APP_VERSION}")
     yield
     monitor.stop()
+    if receiver:
+        receiver.set()
 
 
 app = FastAPI(title="Vanguard Filter", version=config.APP_VERSION, lifespan=lifespan)
@@ -43,6 +59,10 @@ async def guard(request: Request, call_next):
         request.headers.get("origin", "")
     ):
         return JSONResponse({"detail": "origin not allowed"}, status_code=403)
+    if request.method == "POST" and request.url.path == "/classify":
+        # Old extensions treat 4xx as unscannable, but apply fail_mode to 5xx.
+        return JSONResponse({"detail": "update the extension to 0.4.0 or later"},
+                            status_code=503, headers={"Connection": "close"})
     return await call_next(request)
 
 
@@ -71,7 +91,7 @@ def admin(request: Request):
 
 @app.get("/health")
 async def health():
-    return {"ok": True, "version": config.APP_VERSION, "classifier": classifier.backend_name()}
+    return {"ok": True, "version": config.APP_VERSION, "classifier": "separate-worker"}
 
 
 @app.get("/policy")
@@ -107,24 +127,6 @@ def stats():
     }
 
 
-@app.post("/classify")
-async def classify(request: Request):
-    s = config.load()
-    if not s["enabled"]:
-        return {"blocked": False, "label": "disabled", "confidence": 0.0}
-    if int(request.headers.get("content-length") or 0) > MAX_IMAGE:
-        raise HTTPException(413, "image too large")
-    data = await request.body()
-    if not data:
-        raise HTTPException(400, "empty body")
-    if len(data) > MAX_IMAGE:
-        raise HTTPException(413, "image too large")
-    result = await run_in_threadpool(classifier.classify, data, s["strictness"], s["threshold"])
-    if result["blocked"]:
-        events.log("blocked_image", clean_host(request.headers.get("x-page-host", "")), result["label"], result["confidence"])
-    return result
-
-
 @app.get("/browser-protection")
 def browser_protection():
     return guard_status.read_status(config.data_dir())
@@ -156,16 +158,20 @@ async def report(request: Request):
 
 # ---------- setup + admin (PIN required) ----------
 
-@app.post("/admin/setup")
-async def setup(request: Request):
-    if security.pin_is_set():
-        raise HTTPException(409, "pin_already_set")
-    pin = str((await request.json()).get("pin", ""))
-    if len(pin) < 4:
-        raise HTTPException(400, "PIN must be at least 4 characters")
-    security.set_pin(pin)
-    events.log("pin_set")
-    return {"ok": True}
+def worker_backend():
+    connection = HTTPConnection("127.0.0.1", 8766, timeout=0.5)
+    try:
+        connection.request("GET", "/health")
+        response = connection.getresponse()
+        if response.status == 200:
+            state = json.loads(response.read(512))
+            if isinstance(state, dict) and state.get("ok") is True and state.get("classifier") in ("nudenet", "stub"):
+                return state["classifier"]
+    except (OSError, HTTPProtocolError, ValueError):
+        pass
+    finally:
+        connection.close()
+    return "unavailable"
 
 
 @app.get("/admin/state", dependencies=[Depends(admin)])
@@ -181,7 +187,7 @@ def admin_state():
         "heartbeat_age": {k: round(now - v) for k, v in monitor.heartbeats.items()},
         "running_browsers": sorted(monitor.running_browsers().keys()),
         "open_tamper": sorted(monitor._active),
-        "classifier": classifier.backend_name(),
+        "classifier": worker_backend(),
         "blocklist_size": len(blocklist.base_domains()),
         "alerts_configured": alerts.configured(s),
         "version": config.APP_VERSION,

@@ -1,7 +1,7 @@
 #Requires -RunAsAdministrator
 $ErrorActionPreference = 'Stop'
 $source = Split-Path -Parent $PSScriptRoot
-Write-Host 'Vanguard Filter 0.3.9 | Windows setup' -ForegroundColor Cyan
+Write-Host 'Vanguard Filter 0.4.0 | Windows setup' -ForegroundColor Cyan
 Write-Host 'Setup may install Python and the Microsoft Visual C++ x64 runtime using winget.'
 Write-Host 'Save work and close browsers. Setup downloads dependencies, starts recovery'
 Write-Host 'and schedules browser list checks. It restricts private and guest browsing'
@@ -55,5 +55,5 @@ if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw 'Vanguard installation faile
 Write-Host ''
 
 Write-Host 'Windows companion verified. Complete the browser step in START HERE.html.' -ForegroundColor Green
-Write-Host 'Open http://127.0.0.1:8765/ in your regular browser to set up your PIN.'
+Write-Host 'Open http://127.0.0.1:8765/ in your regular browser to sign in with your owner PIN.'
 Write-Host 'Keep your existing PIN when upgrading.'

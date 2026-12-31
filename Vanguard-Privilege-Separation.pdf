@@ -1,0 +1,319 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 7 /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 3404 >>
+stream
+BT /F2 10 Tf 0.03 0.36 0.36 rg 47 747 Td (VANGUARD FILTER   /   ARCHITECTURE REVIEW) Tj ET
+BT /F2 23 Tf 0.10 0.15 0.19 rg 47 707 Td (Decision and evidence) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 683 Td (31 DEC 2026     /     v0.3.9     /     0f6c77f) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 648 Td (What change is being proposed?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 633 Td (Give untrusted media its own loopback listener and dedicated non-admin Windows identity. The) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 619 Td (extension submits bytes directly to that worker. Keep the control API on 127.0.0.1:8765 with) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 605 Td (its existing heartbeat and machine-wide enforcement responsibilities. Approval is pending.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 579 Td (Why draw the boundary there?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 564 Td (lcf/app.py::classify currently reads the HTTP body and dispatches classifier.classify through) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 550 Td (a thread pool in the SYSTEM process. A thread inherits the process privileges. Even forwarding) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 536 Td (buffered images from that handler would leave the privileged service responsible for upload) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 522 Td (memory. Browser process closure does not consume classification results, so the two paths can) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 508 Td (be separated.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 482 Td (What changes can the repository actually substantiate?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 467 Td (Version 0.3.9 appears in lcf/config.py. Git history in this checkout contains one commit,) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 453 Td (0f6c77f, Initial Vanguard Filter codebase. It records the complete baseline in one snapshot.) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 439 Td (Earlier feature dates, authorship decisions, and release-by-release changes cannot be derived) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 425 Td (from it. The rationale below describes observable behavior and design consequences.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 399 Td (What changed during this review?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 384 Td (The source review identified privilege boundaries and migration risks. This delivery adds) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 370 Td (Vanguard-Privilege-Separation.pdf and Vanguard-Change-Log.md. At intake, README.md and two) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 356 Td (earlier audit PDFs were already untracked. No application edits, installation, enforcement) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 342 Td (runs, or Windows runtime tests were performed.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 316 Td (How should the log be used?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 301 Td (Baseline entries describe shipped source. Proposed entries pair the implementation decision) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 287 Td (with its rationale and acceptance evidence. Follow-up entries identify separate work requiring) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 273 Td (a scope decision. Record the eventual commit and actual test result when a proposal ships.) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 27 Td (Vanguard Filter   /   Privilege separation                                      Source review and proposal     /     1 of 7) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 4075 >>
+stream
+BT /F2 10 Tf 0.03 0.36 0.36 rg 47 747 Td (VANGUARD FILTER   /   ARCHITECTURE REVIEW) Tj ET
+BT /F2 23 Tf 0.10 0.15 0.19 rg 47 707 Td (Privilege matrix) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 683 Td (31 DEC 2026     /     v0.3.9     /     0f6c77f) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 648 Td (Installed component | current identity | required authority) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 633 Td (The installer uses Task Scheduler. A manual python -m lcf inherits the launching account. The) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 619 Td (entries below describe configured identities, not observed process tokens.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 593 Td (API, model and dashboard | SYSTEM | ordinary compute) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 578 Td (lcf/__main__.py runs Uvicorn. lcf/app.py handles requests, admin checks and model dispatch.) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 564 Td (lcf/classifier.py needs model/code read access and memory. Loopback HTTP, PIN hashing, image) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 550 Td (decoding and inference need no Windows elevation.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 524 Td (Settings, audit, SMTP and domain lists | SYSTEM | scoped data access) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 509 Td (lcf/config.py, security.py, events.py, alerts.py and blocklist.py use protected data or) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 495 Td (credentials. The installed ProgramData ACL admits SYSTEM and Administrators. SQLite writes,) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 481 Td (SMTP delivery, download and list matching need only the relevant storage, secret or network) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 467 Td (rights.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 441 Td (Monitor and browser catalog | SYSTEM | cross-user process rights) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 426 Td (lcf/monitor.py and browser_catalog.py need query rights for process identity and terminate) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 412 Td (rights on each target to enforce across sessions. Heartbeat arithmetic and catalog matching) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 398 Td (need ordinary compute. The updater runs separately as SYSTEM; fetching metadata needs network) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 384 Td (access, publishing rules needs trusted write access.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 358 Td (Opera guard | elevated enrollment; SYSTEM task | owner-scoped) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 343 Td (inspection/action) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 328 Td (The enrolled profile must be readable and its protected configuration trustworthy. Audit reads) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 314 Td (settings. Enforcement additionally queries and terminates matching processes owned by the) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 300 Td (enrolled account. Extension telemetry is informational.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 274 Td (Installer and watchdog | administrator / SYSTEM | machine management) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 259 Td (Writing Program Files, changing ACLs and HKLM, installing machine prerequisites, registering) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 245 Td (privileged tasks and stopping their orphaned processes require suitable machine rights.) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 231 Td (Polling /health and deciding when to retry do not.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 205 Td (Removal | SYSTEM plus one-shot SYSTEM task | protected cleanup) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 190 Td (Restore registry values, deregister tasks, then delete protected install/data trees.) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 176 Td (queue_removal.ps1 and finish_removal.ps1 explicitly require SYSTEM and a protected ticket. The) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 162 Td (browser extension itself runs with browser permissions.) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 27 Td (Vanguard Filter   /   Privilege separation                                      Source review and proposal     /     2 of 7) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 3714 >>
+stream
+BT /F2 10 Tf 0.03 0.36 0.36 rg 47 747 Td (VANGUARD FILTER   /   ARCHITECTURE REVIEW) Tj ET
+BT /F2 23 Tf 0.10 0.15 0.19 rg 47 707 Td (Baseline: filtering and caches) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 683 Td (31 DEC 2026     /     v0.3.9     /     0f6c77f) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 648 Td (How does an image reach the classifier?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 633 Td (extension/content.js::inspectImg skips small and SVG images; classifySrc deduplicates work by) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 619 Td (source in a page cache. toDataUrl draws to canvas and encodes JPEG. scanBg queues CSS) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 605 Td (background checks. extension/background.js::fetchImage can retrieve original image bytes when) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 591 Td (canvas capture fails. A worker must handle both forms.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 565 Td (How are video decisions made?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 550 Td (content.js::watchVideo and checkVideosOnce sample readable playing video about once per second) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 536 Td (at up to 320 pixels. applyVideoResult tracks five samples and blocks at three hits. A source) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 522 Td (change or a seek over four seconds resets history. Pausing once on transition lets a user) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 508 Td (resume. Cross-origin/DRM frame capture can be unavailable. The backend receives individual) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 494 Td (images.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 468 Td (Where do the model and cache live?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 453 Td (lcf/classifier.py::decode_image loads the first PIL frame, converts to RGBA, thumbnails to) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 439 Td (1,024 pixels and composites onto white for NumPy. _get_detector lazily loads NudeNet. detect) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 425 Td (caches up to 2,048 raw detection lists by image digest. evaluate applies current strictness) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 411 Td (and threshold, allowing raw results to be reused after a policy change.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 385 Td (Which other caches affect behavior?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 370 Td (background.js::remember retains up to 3,000 URL results. refresh clears that cache on) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 356 Td (rules_version changes and persists policy and domain lists in extension storage. withSlot) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 342 Td (limits concurrent submissions to four. lcf/blocklist.py::base_domains caches parsed domains by) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 328 Td (source and modification time. A changed list with the same domain count can retain its) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 314 Td (version.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 288 Td (How does a verdict become visible?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 273 Td (app.classify returns blocked, label and confidence. events.log records blocked media metadata;) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 259 Td (/stats reads counts. The extension applies the visual decision. An undecodable body can yield) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 245 Td (an empty detection list and a safe verdict. postClassify treats a 4xx as unscannable and) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 231 Td (network/server failure as server_down. These cases need separate parity tests.) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 27 Td (Vanguard Filter   /   Privilege separation                                      Source review and proposal     /     3 of 7) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 3822 >>
+stream
+BT /F2 10 Tf 0.03 0.36 0.36 rg 47 747 Td (VANGUARD FILTER   /   ARCHITECTURE REVIEW) Tj ET
+BT /F2 23 Tf 0.10 0.15 0.19 rg 47 707 Td (Baseline: enforcement and operations) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 683 Td (31 DEC 2026     /     v0.3.9     /     0f6c77f) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 648 Td (What can actually close a browser?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 633 Td (lcf/monitor.py::tick combines enabled settings, running_browsers, heartbeat ages and) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 619 Td (evaluate_tamper. kill_group acts when configured, excluding Opera from the missing-heartbeat) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 605 Td (close branch. enforce_allowed separately calls browser_catalog.enforce. It identifies) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 591 Td (processes using the catalog, checks the live identity again and closes disallowed matches. A) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 577 Td (blocked media verdict never selects a process.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 551 Td (Why does Opera have two status paths?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 536 Td (lcf/opera_guard.py::record/status tracks extension reports. lcf/guard_status.py::read_status) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 522 Td (exposes a limited, freshness-checked view of independent guard observations.) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 508 Td (scripts/opera_settings_guard/opera_settings_runner.py::run confirms a settings violation,) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 494 Td (checks startup grace, rereads the profile and rechecks owner and creation time before closing.) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 480 Td (Audit mode records observations.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 454 Td (Who owns settings and audit history?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 439 Td (lcf/security.py verifies PINs and tracks lockout. config.load/update cache and persist) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 425 Td (settings. events.log/recent/counts_today provide audit data and counts. alerts.notify sends) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 411 Td (SMTP notifications. app.admin_state joins these with live monitor and catalog status.) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 397 Td (app.setup currently accepts first PIN creation while unset.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 371 Td (How are enforcement inputs refreshed?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 356 Td (monitor._loop checks blocklist staleness and calls blocklist.update_from_url. An admin route) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 342 Td (and scripts/update_blocklist.py can trigger refresh too. lcf/browser_catalog_updater.py::run) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 328 Td (separately ingests Scoop and WinGet metadata and publishes validated supplemental rules. Those) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 314 Td (rules can affect which processes are closed.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 288 Td (How are installation and removal authorized?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 273 Td (scripts/easy_install.ps1 and install_windows.ps1 deploy code, dependencies, protected ACLs and) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 259 Td (tasks. private_window_policies.ps1 saves and restores managed HKLM values. watchdog.ps1) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 245 Td (recovers a failed backend. app.admin_uninstall requires PIN authorization and REMOVE) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 231 Td (confirmation; selfremove.run restores policies, removes tasks and queues ticketed deletion) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 217 Td (after exit.) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 27 Td (Vanguard Filter   /   Privilege separation                                      Source review and proposal     /     4 of 7) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 11 0 R >>
+endobj
+13 0 obj
+<< /Length 3815 >>
+stream
+BT /F2 10 Tf 0.03 0.36 0.36 rg 47 747 Td (VANGUARD FILTER   /   ARCHITECTURE REVIEW) Tj ET
+BT /F2 23 Tf 0.10 0.15 0.19 rg 47 707 Td (Proposed changes: services and data) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 683 Td (31 DEC 2026     /     v0.3.9     /     0f6c77f) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 648 Td (P1. Why extract the whole classifier?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 633 Td (Move lcf/classifier.py including backend_name, decode_image, _get_detector, detect, evaluate,) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 619 Td (classify, locks, inference slots and cache directly to the worker runtime. Split) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 605 Td (lcf/__main__.py entry points and requirements.txt so control boots independently of the native) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 591 Td (media stack. Verify real-model and stub results and model loading under the installed worker) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 577 Td (identity.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 551 Td (P2. Why change the HTTP route?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 536 Td (Refactor lcf/app.py::classify into worker-side admission. Enforce the existing 8 MiB limit) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 522 Td (while streaming and bound decode concurrency. Today request.body\(\) can allocate before the) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 508 Td (actual-size check and image decode precedes the inference semaphore. Verify empty, oversized,) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 494 Td (missing-length and concurrent inputs, plus disabled filtering.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 468 Td (P3. How does the worker receive policy?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 453 Td (Keep config.load/update/redacted and the authoritative settings file in control. Publish) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 439 Td (enabled, strictness, numeric threshold and a revision through identity-restricted local IPC.) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 425 Td (Seed on worker startup and refresh after committed changes. Current /policy exposes a rules) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 411 Td (version but omits numeric threshold. Verify warm-cache re-evaluation and restart after a) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 397 Td (settings change.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 371 Td (P4. How are statistics preserved?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 356 Td (Replace the direct events.log call in app.classify with a bounded blocked-image event) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 342 Td (interface. Control validates host, label and confidence and assigns event kind and timestamp.) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 328 Td (SQLite, settings, PIN and SMTP secrets stay control-owned. Verify /stats and /admin/state) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 314 Td (after a blocked scan and ensure media events cannot select enforcement actions.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 288 Td (P5. How is first setup protected?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 273 Td (Bind first-time setup in app.setup to an authorized owner or installer action before enabling) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 259 Td (the worker. Loopback and app.guard Host/Origin checks alone do not identify a Windows) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 245 Td (principal. Keep security.verify_pin, lockout, admin_settings and admin_uninstall in control.) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 231 Td (Verify initial enrollment, upgrades with an existing PIN and denied worker access to protected) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 217 Td (operations.) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 27 Td (Vanguard Filter   /   Privilege separation                                      Source review and proposal     /     5 of 7) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 13 0 R >>
+endobj
+15 0 obj
+<< /Length 4001 >>
+stream
+BT /F2 10 Tf 0.03 0.36 0.36 rg 47 747 Td (VANGUARD FILTER   /   ARCHITECTURE REVIEW) Tj ET
+BT /F2 23 Tf 0.10 0.15 0.19 rg 47 707 Td (Proposed changes: clients and lifecycle) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 683 Td (31 DEC 2026     /     v0.3.9     /     0f6c77f) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 648 Td (P6. Which client files change?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 633 Td (Route extension/background.js::postClassify directly to the worker and verify) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 619 Td (extension/manifest.json host permissions. Keep refresh, heartbeat, navigation and reports on) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 605 Td (control. Preserve extension/content.js capture, blur, pause and retry logic. Review popup.js,) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 591 Td (popup.html, setup.html and lcf/dashboard.html for independent availability. blocked.js,) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 577 Td (blocked.html and rules/safesearch.json retain their existing contracts.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 551 Td (P7. What happens during mixed-version rollout?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 536 Td (Coordinate extension and installer upgrade because an old client posts media to port 8765.) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 522 Td (Define an explicit version/readiness check before declaring migration successful. Test an old) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 508 Td (client, a new client, and an already-open tab; verify that a missing worker produces the) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 494 Td (configured media failure behavior and leaves heartbeat enforcement operational.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 468 Td (P8. How are the components installed and recovered?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 453 Td (Adapt INSTALL_VANGUARD.cmd, scripts/easy_install.ps1 and install_windows.ps1 to provision a) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 439 Td (separate identity, task and narrow ACLs. Keep monitor.start/stop in control lifespan. Split) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 425 Td (app.health and admin_state reporting; update watchdog.ps1::Get-RecoveryDecision callers and) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 411 Td (stop_filter_processes.ps1::Stop-VanguardFilterProcesses to target each role. Verify a worker) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 397 Td (restart preserves heartbeat grace, running incidents and the control PID.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 371 Td (P9. What changes in removal?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 356 Td (Extend lcf/selfremove.py::_task_cleanup and the queue_removal.ps1 / finish_removal.ps1) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 342 Td (sequence to clean worker tasks, processes, files and any installer-created identity. Keep) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 328 Td (private_window_policies.ps1 restore ordering, ticket validation and reparse checks. Reconcile) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 314 Td (installer path overrides with removal scripts that use fixed default paths before claiming) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 300 Td (custom-directory support.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 274 Td (P10. Why change the installation smoke test?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 259 Td (install_windows.ps1 currently checks version, backend name and a safe icon. Disabled filtering) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 245 Td (triggers a direct classifier import in elevated setup. Move the real-model probe to the) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 231 Td (installed worker even in disabled mode, with a fixed packaged fixture. Verify policy remains) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 217 Td (disabled and the probe actually exercises decoding and model loading under the worker token.) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 27 Td (Vanguard Filter   /   Privilege separation                                      Source review and proposal     /     6 of 7) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 15 0 R >>
+endobj
+17 0 obj
+<< /Length 4161 >>
+stream
+BT /F2 10 Tf 0.03 0.36 0.36 rg 47 747 Td (VANGUARD FILTER   /   ARCHITECTURE REVIEW) Tj ET
+BT /F2 23 Tf 0.10 0.15 0.19 rg 47 707 Td (Follow-up scope and acceptance evidence) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 683 Td (31 DEC 2026     /     v0.3.9     /     0f6c77f) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 648 Td (F1. Which network parsers merit separate work?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 633 Td (Split lcf/blocklist.py::update_from_url into unprivileged ingestion and trusted publication;) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 619 Td (update scripts/update_blocklist.py and monitor._loop so a slow fetch cannot delay enforcement.) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 605 Td (Keep seed_blocklist.txt and effective/version available to control. Independently stage) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 591 Td (browser_catalog_updater.py::fetch/scoop_manifests/winget_metadata/convert output and validate) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 577 Td (with browser_catalog.validate_overlay before publication. Test failed and partial updates) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 563 Td (against the previous active lists.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 537 Td (F2. Which enforcement files stay together?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 522 Td (Keep lcf/browser_catalog.json, browser_catalog.identify/enforce, and) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 508 Td (monitor.running_browsers/kill_group with their trusted process checks. Keep) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 494 Td (scripts/enroll_opera.ps1, AUDIT_OPERA.cmd, ENABLE_OPERA_GUARD.cmd and) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 480 Td (opera_settings_guard/enroll.py with owner enrollment.) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 466 Td (opera_settings_guard.py::inspect_document and Confirmation.observe are directly testable;) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 452 Td (future isolation of profile parsing must preserve the runner final reread, owner check and) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 438 Td (audit mode.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 412 Td (What tests exist today?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 397 Td (No automated test suite or CI workflow was found in this checkout. The installer safe-icon) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 383 Td (probe, catalog audit entry point, Opera audit mode and watchdog FunctionsOnly switch provide) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 369 Td (useful starting points. A healthy endpoint alone establishes neither detection accuracy nor) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 355 Td (the worker token.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 329 Td (How would you demonstrate behavioral parity?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 314 Td (Compare safe and blocked fixtures, alpha images, truncated images, strictness thresholds,) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 300 Td (rules changes, cross-origin fallback, CSS backgrounds and video seeks. Exercise fail-open and) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 286 Td (fail-closed with each service stopped separately. Verify event counts, domain navigation and) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 272 Td (SafeSearch with the worker offline.) Tj ET
+BT /F2 11 Tf 0.10 0.15 0.19 rg 47 246 Td (What would justify shipping on Windows?) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 231 Td (Inspect actual tokens and ACLs; confirm only the worker receives uploads. Exercise cross-user) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 217 Td (enforcement, grouped heartbeats, resume grace, renamed browsers, WebView exclusions, Opera/GX) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 203 Td (identity and enrolled-owner limits. Upgrade with existing settings, PIN, database, lists and) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 189 Td (enrollment; verify recovery and ticketed removal restore original policy values. Record) Tj ET
+BT /F1 10 Tf 0.10 0.15 0.19 rg 47 175 Td (results, build identifiers and outstanding failures in the log.) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.19 rg 47 27 Td (Vanguard Filter   /   Privilege separation                                      Source review and proposal     /     7 of 7) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 17 0 R >>
+endobj
+xref
+0 19
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000156 00000 n 
+0000000226 00000 n 
+0000000301 00000 n 
+0000003756 00000 n 
+0000003892 00000 n 
+0000008018 00000 n 
+0000008154 00000 n 
+0000011919 00000 n 
+0000012056 00000 n 
+0000015930 00000 n 
+0000016068 00000 n 
+0000019935 00000 n 
+0000020073 00000 n 
+0000024126 00000 n 
+0000024264 00000 n 
+0000028477 00000 n 
+trailer
+<< /Size 19 /Root 1 0 R >>
+startxref
+28615
+%%EOF

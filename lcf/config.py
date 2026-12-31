@@ -1,11 +1,13 @@
 """Settings storage. Everything that can be changed lives here, behind the PIN."""
+from . import media_policy
+
 import copy
 import json
 import os
 import threading
 from pathlib import Path
 
-APP_VERSION = "0.3.9"
+APP_VERSION = "0.4.0"
 PORT = int(os.environ.get("LCF_PORT", "8765"))
 ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 
@@ -44,6 +46,7 @@ DEFAULTS = {
 
 _lock = threading.RLock()
 _cache = None
+_media_policy_pending = True
 
 
 def _merge(base, over):
@@ -85,7 +88,22 @@ def update(patch: dict) -> dict:
         tmp.write_text(json.dumps(merged, indent=2), "utf-8")
         os.replace(tmp, f)
         _cache = merged
+        publish_media_policy()
         return copy.deepcopy(merged)
+
+
+def publish_media_policy():
+    global _media_policy_pending
+    with _lock:
+        _media_policy_pending = True
+        media_policy.publish(data_dir() / "media-policy" / "settings.json", load())
+        _media_policy_pending = False
+
+
+def retry_media_policy():
+    with _lock:
+        if _media_policy_pending:
+            publish_media_policy()
 
 
 def redacted(s: dict) -> dict:

@@ -1,8 +1,10 @@
 # Only terminate Python processes whose command line launches this installation.
 function Stop-VanguardFilterProcesses {
-  param([Parameter(Mandatory=$true)][string]$InstallDir)
-  $python = Join-Path $InstallDir '.venv\Scripts\python.exe'
-  $pattern = '^\s*"?' + [regex]::Escape($python) + '"?\s+-m\s+lcf(?:\s|$)'
+  param([Parameter(Mandatory=$true)][string]$InstallDir, [switch]$Media)
+  $venv = if ($Media) { '.media-venv' } else { '.venv' }
+  $module = if ($Media) { 'lcf\.filter_app' } else { 'lcf' }
+  $python = Join-Path $InstallDir "$venv\Scripts\python.exe"
+  $pattern = '^\s*"?' + [regex]::Escape($python) + '"?\s+-m\s+' + $module + '(?:\s|$)'
   $owned = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction Stop |
     Where-Object { $_.CommandLine -match $pattern })
   # The venv launcher and its real Python child can both survive a cmd.exe task.

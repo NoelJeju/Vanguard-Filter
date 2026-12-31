@@ -59,12 +59,8 @@
 
   <!-- First run -->
   <div id="setup" class="hidden locked">
-    <h2>Choose a PIN</h2>
-    <p>The PIN protects every setting. Whoever knows it can turn the filter off, so keep it with the person who manages this computer.</p>
-    <label for="newpin">PIN (at least 4 characters)</label>
-    <input id="newpin" type="password" autocomplete="new-password">
-    <div class="row" style="margin-top:14px"><button id="setpin">Save PIN</button></div>
-    <p class="msg" id="setupmsg"></p>
+    <h2>Installer setup required</h2>
+    <p>Run the Windows installer to initialize the owner PIN.</p>
   </div>
 
   <!-- Locked -->
@@ -321,13 +317,9 @@ const WARN = new Set(["tamper", "tamper_closed", "pin_fail", "browser_closed"]);
 async function boot() {
   const p = await fetch("/policy").then(r => r.json());
   show("setup", !p.pin_set); show("lock", p.pin_set); show("app", false);
-  if (p.pin_set) $("pin").focus(); else $("newpin").focus();
+  if (p.pin_set) $("pin").focus();
 }
 
-$("setpin").onclick = async () => {
-  try { await api("/admin/setup", { body: { pin: $("newpin").value } }); PIN = $("newpin").value; await enter(); }
-  catch (e) { say("setupmsg", e.message, true); }
-};
 $("unlock").onclick = async () => {
   PIN = $("pin").value;
   try { await enter(); } catch (e) {
@@ -336,7 +328,6 @@ $("unlock").onclick = async () => {
   }
 };
 $("pin").addEventListener("keydown", e => { if (e.key === "Enter") $("unlock").click(); });
-$("newpin").addEventListener("keydown", e => { if (e.key === "Enter") $("setpin").click(); });
 
 async function enter() {
   await load();
@@ -361,7 +352,7 @@ function chips(id, items, listName) {
 
 function render() {
   const s = STATE.settings;
-  $("statusText").textContent = s.enabled ? "Filtering is on" : "Filtering is paused";
+  $("statusText").textContent = s.enabled ? (STATE.classifier === "unavailable" ? "Image filtering unavailable" : "Filtering is on") : "Filtering is paused";
   $("dot").classList.toggle("off", !s.enabled);
   $("toggle").textContent = s.enabled ? "Pause filtering" : "Turn filtering on";
   const t = STATE.today;

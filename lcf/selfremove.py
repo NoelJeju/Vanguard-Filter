@@ -28,6 +28,9 @@ def _reg_cleanup():
 def _task_cleanup():
     if sys.platform != "win32":
         return
+    for task in ("VanguardMediaWatchdog", "VanguardFiltering"):
+        for action in (["/Change", "/TN", task, "/Disable"], ["/End", "/TN", task], ["/Delete", "/TN", task, "/F"]):
+            subprocess.run(["schtasks", *action], capture_output=True)
     for op in ("/End", "/Delete"):
         subprocess.run(["schtasks",op,"/TN","VanguardBrowserCatalogUpdate"] + (["/F"] if op=="/Delete" else []),capture_output=True)
     for action in (["/Change", "/TN", "VanguardOperaSettingsGuard", "/Disable"],

@@ -17,6 +17,13 @@ for ($attempt=0; $attempt -lt 25; $attempt++) {
 if (Get-Process -Id $ServicePid -ErrorAction SilentlyContinue) {throw 'Service has not exited'}
 if (Get-ScheduledTask -TaskName LocalContentFilter -ErrorAction SilentlyContinue) {throw 'Installation active'}
 Start-Sleep -Seconds 2
+$sidFile = Join-Path $data 'worker.sid'
+if (Test-Path -LiteralPath $sidFile) {
+    $worker = Get-LocalUser -Name 'VanguardMediaWorker' -ErrorAction SilentlyContinue
+    if ($worker -and $worker.SID.Value -ceq (Get-Content -LiteralPath $sidFile -Raw).Trim()) {
+        Remove-LocalUser -SID $worker.SID
+    }
+}
 foreach ($target in @($install,$data)) {
     $item=Get-Item -LiteralPath $target -Force
     if ($item.FullName -ne $target -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {throw 'Unexpected location'}

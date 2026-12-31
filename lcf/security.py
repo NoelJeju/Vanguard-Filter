@@ -70,3 +70,12 @@ def origin_allowed(origin: str) -> bool:
     if origin.startswith(("chrome-extension://", "moz-extension://")):
         return True
     return origin in {f"http://{h}" for h in config.ALLOWED_HOSTS}
+
+
+if __name__ == "__main__":
+    import getpass
+    if not pin_is_set():
+        pin = getpass.getpass("Choose the Vanguard owner PIN (at least 4 characters): ")
+        if len(pin) < 4 or pin != getpass.getpass("Confirm owner PIN: "):
+            raise SystemExit("PIN confirmation failed")
+        set_pin(pin)

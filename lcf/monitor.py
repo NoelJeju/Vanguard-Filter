@@ -138,6 +138,7 @@ def _loop():
     while not _stop.wait(5):  # tight poll; the real latency ceiling is the browser's own heartbeat interval
         try:
             tick()
+            config.retry_media_policy()
             s = config.load()
             if s["blocklist_auto_update"] and time.time() - last_update_check > 3600:
                 last_update_check = time.time()

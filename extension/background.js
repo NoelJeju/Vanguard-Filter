@@ -9,6 +9,7 @@ let policy = {
 };
 let blockDomains = new Set();
 let blocklistVersion = null;
+let mediaOnline = null;
 let serverOnline = null; // null until we've heard from the service once
 const cache = new Map();
 let refreshing = null;
@@ -185,7 +186,7 @@ async function fetchImage(url) {
 
 async function postClassify(bytes, host) {
   try {
-    const r = await fetch(API + "/classify", {
+    const r = await fetch("http://127.0.0.1:8766/classify", {
       method: "POST",
       headers: { "Content-Type": "application/octet-stream", "X-Page-Host": host || "" },
       body: bytes,
@@ -193,10 +194,10 @@ async function postClassify(bytes, host) {
     if (r.status >= 400 && r.status < 500) return { status: "unscannable" };
     if (!r.ok) throw new Error("HTTP " + r.status);
     const j = await r.json();
-    serverOnline = true;
+    mediaOnline = true;
     return { status: "ok", blocked: !!j.blocked, label: j.label, confidence: j.confidence };
   } catch (e) {
-    serverOnline = false;
+    mediaOnline = false;
     return { status: "server_down" };
   }
 }
@@ -229,7 +230,7 @@ function getState(sender) {
     active: !!policy.enabled && !allowlisted,
     failClosed: policy.fail_mode === "closed",
     scanVideo: !!policy.scan_video,
-    serverOnline,
+    serverOnline: mediaOnline,
   };
 }
 
@@ -240,7 +241,7 @@ async function handle(msg, sender) {
     case "lookup": return cache.get(msg.url) || null;
     case "classify": return classify(msg, sender);
     case "refresh": await refresh(); return { ok: true };
-    case "status": return { serverOnline, enabled: policy.enabled, failMode: policy.fail_mode, pinSet: policy.pin_set };
+    case "status": return { serverOnline, mediaOnline, enabled: policy.enabled, failMode: policy.fail_mode, pinSet: policy.pin_set };
     default: return { status: "error" };
   }
 }

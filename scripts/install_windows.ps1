@@ -18,22 +18,60 @@ if ($operaGuardPresent) { Stop-ScheduledTask -TaskName 'VanguardOperaSettingsGua
 # Stop old service before upgrading its Python code; preserve user settings in ProgramData.
 Disable-ScheduledTask -TaskName 'VanguardHealthWatchdog' -ErrorAction SilentlyContinue | Out-Null
 Stop-ScheduledTask -TaskName 'VanguardHealthWatchdog' -ErrorAction SilentlyContinue
+Disable-ScheduledTask -TaskName 'VanguardMediaWatchdog' -ErrorAction SilentlyContinue | Out-Null
+Stop-ScheduledTask -TaskName 'VanguardMediaWatchdog' -ErrorAction SilentlyContinue
+Disable-ScheduledTask -TaskName 'VanguardFiltering' -ErrorAction SilentlyContinue | Out-Null
+Stop-ScheduledTask -TaskName 'VanguardFiltering' -ErrorAction SilentlyContinue
 Stop-ScheduledTask -TaskName 'LocalContentFilter' -ErrorAction SilentlyContinue
 . (Join-Path $PSScriptRoot 'stop_filter_processes.ps1')
 Stop-VanguardFilterProcesses -InstallDir $InstallDir
+Stop-VanguardFilterProcesses -InstallDir $InstallDir -Media
 Start-Sleep -Seconds 2
-robocopy $src $InstallDir /E /XD .venv data tests node_modules __pycache__ .git /NFL /NDL /NJH /NJS | Out-Null
+robocopy $src $InstallDir /E /XD .venv .media-venv data tests node_modules __pycache__ .git /NFL /NDL /NJH /NJS | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "Copy failed (robocopy exit code $LASTEXITCODE)" }
 
 $py = Join-Path $InstallDir ".venv\Scripts\python.exe"
 if (-not (Test-Path $py)) { py -3 -m venv (Join-Path $InstallDir ".venv") }
 if (-not (Test-Path $py)) { throw 'Python virtual environment creation failed.' }
-& $py -m pip install --only-binary=:all: -r (Join-Path $InstallDir "requirements.txt")
+& $py -m pip install --only-binary=:all: -r (Join-Path $InstallDir "requirements-control.txt")
 if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed. Fix the error above and rerun this installer.' }
 
 # Standard users may run the code but not change it; only SYSTEM/Administrators can touch settings and the PIN.
 icacls $InstallDir /inheritance:r /grant:r "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F" "Users:(OI)(CI)RX" | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Failed to protect the installation.' }
 icacls $DataDir    /inheritance:r /grant:r "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F" | Out-Null
+
+if ($LASTEXITCODE -ne 0) { throw 'Failed to protect the data directory.' }
+$mediaPy = Join-Path $InstallDir '.media-venv\Scripts\python.exe'
+if (-not (Test-Path $mediaPy)) { & $py -m venv (Join-Path $InstallDir '.media-venv') }
+& $mediaPy -m pip install --only-binary=:all: -r (Join-Path $InstallDir 'requirements-media.txt')
+if ($LASTEXITCODE -ne 0) { throw 'Media runtime installation failed.' }
+
+# Only reuse an account whose SID was recorded by this installation.
+$name = 'VanguardMediaWorker'
+$sidFile = Join-Path $DataDir 'worker.sid'
+$user = Get-LocalUser -Name $name -ErrorAction SilentlyContinue
+if ($user) {
+    if (-not (Test-Path $sidFile) -or (Get-Content $sidFile -Raw).Trim() -ne $user.SID.Value) {
+        throw 'The existing worker account does not belong to this installation.'
+    }
+} else {
+    $password = ConvertTo-SecureString (([guid]::NewGuid().ToString('N')) + 'aA1!') -AsPlainText -Force
+    $user = New-LocalUser -Name $name -Password $password -PasswordNeverExpires -UserMayNotChangePassword -Description 'Vanguard restricted media worker'
+    Set-Content -LiteralPath $sidFile -Value $user.SID.Value -Encoding ascii
+}
+$admins = Get-LocalGroupMember -SID 'S-1-5-32-544'
+if ($admins.SID.Value -contains $user.SID.Value) { throw 'Worker account must be a standard user.' }
+$policyDir = Join-Path $DataDir 'media-policy'
+New-Item -ItemType Directory -Force -Path $policyDir | Out-Null
+icacls $policyDir /grant:r ("*" + $user.SID.Value + ':(OI)(CI)RX') | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Media policy ACL failed.' }
+$env:LCF_DATA_DIR = $DataDir
+Push-Location $InstallDir
+try {
+    & $py -m lcf.security
+    if ($LASTEXITCODE -ne 0) { throw 'Owner PIN setup failed.' }
+} finally { Pop-Location }
 
 # Redirect output to a log file -- without this, a crash or startup failure is invisible
 # (Task Scheduler shows "Running" even if the process silently failed inside).
@@ -50,6 +88,12 @@ Register-ScheduledTask -TaskName "LocalContentFilter" -Action $action -Trigger @
   -Principal $principal -Settings $settings -Force | Out-Null
 Start-ScheduledTask -TaskName "LocalContentFilter"
 
+$mediaPrincipal = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\$name" -LogonType S4U -RunLevel Limited
+$policyPath = Join-Path $policyDir 'settings.json'
+$mediaAction = New-ScheduledTaskAction -Execute $mediaPy -Argument ('-m lcf.filter_app --worker-sid ' + $user.SID.Value + ' --verify-model --policy "' + $policyPath + '"') -WorkingDirectory $InstallDir
+Register-ScheduledTask -TaskName 'VanguardFiltering' -Action $mediaAction -Trigger @($atBoot, $watchdog) -Principal $mediaPrincipal -Settings $settings -Force | Out-Null
+Start-ScheduledTask -TaskName 'VanguardFiltering'
+
 # Continuous health watchdog, with boot and periodic fallback triggers.
 $checkScript = Join-Path $InstallDir 'scripts\watchdog.ps1'
 $checkAction = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + $checkScript + '"')
@@ -59,15 +103,21 @@ Register-ScheduledTask -TaskName 'VanguardHealthWatchdog' -Action $checkAction -
 Start-ScheduledTask -TaskName 'VanguardHealthWatchdog'
 
 
+$mediaCheck = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ($checkAction.Arguments + ' -Media')
+Register-ScheduledTask -TaskName 'VanguardMediaWatchdog' -Action $mediaCheck -Trigger @($atBoot,$checkTrigger) -Principal $principal -Settings $checkSettings -Force | Out-Null
+Start-ScheduledTask -TaskName 'VanguardMediaWatchdog'
+
 # Confirm the service actually came up running THIS install's code, not a stale process
 # left over from before (see the Stop-ScheduledTask step above for why that could happen).
 $expectedVersion = (Select-String -Path (Join-Path $InstallDir "lcf\config.py") -Pattern 'APP_VERSION = "([^"]+)"').Matches[0].Groups[1].Value
+. $checkScript -FunctionsOnly
 Start-Sleep -Seconds 3
 $ok = $false
-for ($i = 0; $i -lt 20; $i++) {
+for ($i = 0; $i -lt 60; $i++) {
   try {
     $health = Invoke-RestMethod -Uri "http://127.0.0.1:8765/health" -TimeoutSec 3
-    if ($health.ok -eq $true -and $health.version -eq $expectedVersion) { $ok = $true; break }
+    $mediaHealth = Get-VanguardMediaHealth
+    if ($mediaHealth.ok -eq $true -and $mediaHealth.classifier -eq 'nudenet' -and $health.ok -eq $true -and $health.version -eq $expectedVersion) { $ok = $true; break }
     Write-Warning "Service responded with version $($health.version), expected $expectedVersion -- still starting up, retrying..."
   } catch { }
   Start-Sleep -Seconds 2
@@ -75,25 +125,14 @@ for ($i = 0; $i -lt 20; $i++) {
 
 Write-Host ""
 if ($ok) {
-  if ($health.classifier -ne 'nudenet') { throw 'Expected the local NudeNet classifier.' }
-  $probe = Join-Path $InstallDir 'extension\icons\icon128.png'
-  try {
-    $response = Invoke-RestMethod -Uri 'http://127.0.0.1:8765/classify' -Method Post -InFile $probe -ContentType 'image/png' -TimeoutSec 60
-    if ($response.label -eq 'disabled') {
-        Push-Location $InstallDir
-        try {
-            & $py -c "from lcf import classifier as c; import sys,pathlib; data=pathlib.Path(sys.argv[1]).read_bytes(); assert c.backend_name()=='nudenet' and c.decode_image(data) is not None and c.classify(data,'standard',0.55)['label']=='safe'" $probe
-            if ($LASTEXITCODE -ne 0) { throw 'Local classifier check failed' }
-        } finally { Pop-Location }
-    } elseif ($response.label -ne 'safe' -or $response.blocked -ne $false) { throw 'Unexpected image result.' }
-  } catch { throw "The image check failed. Check the Microsoft Visual C++ x64 runtime and review $logFile before relying on filtering. $_" }
+  # Worker startup verifies the packaged icon with NudeNet before reporting healthy.
   Write-Host 'Local image check passed.'
   Write-Host "Installed and confirmed running version $expectedVersion." -ForegroundColor Green
 } else {
   Write-Warning "Could not confirm the service is running the new version ($expectedVersion). It may still be starting, or an old process may not have fully stopped."
   throw "Service health verification failed. Read $logFile and rerun the installer after fixing the error."
 }
-Write-Host "Open http://127.0.0.1:8765/ now and choose a PIN, if you haven't already."
+Write-Host "Open http://127.0.0.1:8765/ and sign in with your owner PIN."
 Write-Host "After setup, follow START HERE.html to connect your browser."
 Write-Host "Automatic recovery installed: VanguardHealthWatchdog checks health every 3 seconds (plus request time)."
 Write-Host "If the dashboard won't load, check $logFile for the actual error."

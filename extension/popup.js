@@ -2,11 +2,11 @@ const API = "http://127.0.0.1:8765";
 const DOWNLOAD = chrome.runtime.getURL("setup.html#install");
 const $ = (id) => document.getElementById(id);
 let checking = false;
-async function json(path) {
+async function json(path, base = API) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 4000);
   try {
-    const r = await fetch(API + path, {signal: ctl.signal, cache: "no-store"});
+    const r = await fetch(base + path, {signal: ctl.signal, cache: "no-store"});
     if (!r.ok) throw new Error("Service unavailable");
     return await r.json();
   } finally { clearTimeout(timer); }
@@ -24,7 +24,7 @@ async function show() {
     if (health.ok !== true || typeof stats.enabled !== "boolean") throw new Error("Invalid response");
     $("open").disabled = false;
     const parts = String(health.version || "0").split(".").map(Number);
-    const current = parts.length >= 3 && parts.every(Number.isInteger) && (parts[0] > 0 || parts[1] > 3 || (parts[1] === 3 && parts[2] >= 4));
+    const current = parts.length >= 3 && parts.every(Number.isInteger) && (parts[0] > 0 || parts[1] > 3);
     $("download").hidden = current;
     $("setup").hidden = !current;
     $("dot").className = current && stats.enabled ? "dot" : "dot warn";
@@ -34,6 +34,14 @@ async function show() {
       : stats.enabled
         ? `Connected to Windows companion ${health.version}. Today: ${stats.blocked_images || 0} images and ${stats.blocked_sites || 0} sites blocked.`
         : "Content filtering is paused. Private-window controls are separate; use settings to resume filtering.";
+    if (current && stats.enabled) {
+      const worker = await json("/health", "http://127.0.0.1:8766").catch(() => null);
+      if (!worker || worker.ok !== true) {
+        $("dot").className = "dot warn";
+        $("title").textContent = "Image filtering unavailable";
+        $("detail").textContent = "The enforcement service is connected. Check the VanguardFiltering task.";
+      }
+    }
     if (/OPR\//.test(navigator.userAgent) && (parts[0] > 0 || parts[1] > 3 || parts[2] >= 7)) {
       let guard = null;
       try { guard = await json('/browser-protection'); } catch (e) { }

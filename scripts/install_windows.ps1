@@ -76,7 +76,7 @@ try {
 # Redirect output to a log file -- without this, a crash or startup failure is invisible
 # (Task Scheduler shows "Running" even if the process silently failed inside).
 $logFile = Join-Path $DataDir "service.log"
-$cmdArgs = "/c set `"LCF_DATA_DIR=$DataDir`" && `"$py`" -m lcf >> `"$logFile`" 2>&1"
+$cmdArgs = "/c set `"LCF_DATA_DIR=$DataDir`" && `"$py`" -m lcf --installed >> `"$logFile`" 2>&1"
 $action    = New-ScheduledTaskAction -Execute "cmd.exe" -Argument $cmdArgs -WorkingDirectory $InstallDir
 $atBoot    = New-ScheduledTaskTrigger -AtStartup
 $watchdog  = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
@@ -84,14 +84,25 @@ $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccou
 $settings  = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) `
              -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable `
              -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+# Traverse the protected tree and inspect/close enrolled cross-user processes.
+$controlPrincipal = New-ScheduledTaskPrincipal -UserId SYSTEM -LogonType ServiceAccount -RunLevel Highest -RequiredPrivilege SeChangeNotifyPrivilege,SeDebugPrivilege
 Register-ScheduledTask -TaskName "LocalContentFilter" -Action $action -Trigger @($atBoot, $watchdog) `
-  -Principal $principal -Settings $settings -Force | Out-Null
+  -Principal $controlPrincipal -Settings $settings -Force | Out-Null
+$scheduler = New-Object -ComObject 'Schedule.Service'
+$scheduler.Connect()
+$taskRoot = $scheduler.GetFolder('\')
+function Protect-VanguardTask([string]$TaskName) {
+    # Keep task management available to the owner through elevated administrators.
+    $taskRoot.GetTask($TaskName).SetSecurityDescriptor('O:BAD:P(A;;FA;;;SY)(A;;FA;;;BA)', 0x10)
+}
+Protect-VanguardTask 'LocalContentFilter'
 Start-ScheduledTask -TaskName "LocalContentFilter"
 
-$mediaPrincipal = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\$name" -LogonType S4U -RunLevel Limited
+$mediaPrincipal = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\$name" -LogonType S4U -RunLevel Limited -RequiredPrivilege SeChangeNotifyPrivilege
 $policyPath = Join-Path $policyDir 'settings.json'
 $mediaAction = New-ScheduledTaskAction -Execute $mediaPy -Argument ('-m lcf.filter_app --worker-sid ' + $user.SID.Value + ' --verify-model --policy "' + $policyPath + '"') -WorkingDirectory $InstallDir
 Register-ScheduledTask -TaskName 'VanguardFiltering' -Action $mediaAction -Trigger @($atBoot, $watchdog) -Principal $mediaPrincipal -Settings $settings -Force | Out-Null
+Protect-VanguardTask 'VanguardFiltering'
 Start-ScheduledTask -TaskName 'VanguardFiltering'
 
 # Continuous health watchdog, with boot and periodic fallback triggers.
@@ -100,11 +111,13 @@ $checkAction = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-No
 $checkTrigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 1)
 $checkSettings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName 'VanguardHealthWatchdog' -Action $checkAction -Trigger @($atBoot, $checkTrigger) -Principal $principal -Settings $checkSettings -Force | Out-Null
+Protect-VanguardTask 'VanguardHealthWatchdog'
 Start-ScheduledTask -TaskName 'VanguardHealthWatchdog'
 
 
 $mediaCheck = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ($checkAction.Arguments + ' -Media')
 Register-ScheduledTask -TaskName 'VanguardMediaWatchdog' -Action $mediaCheck -Trigger @($atBoot,$checkTrigger) -Principal $principal -Settings $checkSettings -Force | Out-Null
+Protect-VanguardTask 'VanguardMediaWatchdog'
 Start-ScheduledTask -TaskName 'VanguardMediaWatchdog'
 
 # Confirm the service actually came up running THIS install's code, not a stale process
@@ -126,6 +139,11 @@ for ($i = 0; $i -lt 60; $i++) {
 Write-Host ""
 if ($ok) {
   # Worker startup verifies the packaged icon with NudeNet before reporting healthy.
+  Push-Location $InstallDir
+  try {
+      & $py -m scripts.verify_service_boundary
+      if ($LASTEXITCODE -ne 0) { throw 'Live process or scheduled task boundary verification failed.' }
+  } finally { Pop-Location }
   Write-Host 'Local image check passed.'
   Write-Host "Installed and confirmed running version $expectedVersion." -ForegroundColor Green
 } else {

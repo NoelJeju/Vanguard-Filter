@@ -11,7 +11,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import classifier, media_policy
+from . import media_policy
 from .media_events import EventSender
 
 PORT = 8766
@@ -19,6 +19,8 @@ MAX_IMAGE = 8 * 1024 * 1024
 
 
 def create_app(policy_path, verify_model=False):
+    from . import classifier
+
     sender = EventSender()
     # Four submissions fit the existing browser-side request window.
     admission = asyncio.Semaphore(4)
@@ -98,12 +100,11 @@ if __name__ == "__main__":
     parser.add_argument("--verify-model", action="store_true")
     parser.add_argument("--worker-sid")
     args = parser.parse_args()
-    if args.worker_sid:
-        import win32api
-        import win32security
-        import win32con
-        token = win32security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY)
-        sid, _ = win32security.GetTokenInformation(token, win32security.TokenUser)
-        if win32security.ConvertSidToStringSid(sid) != args.worker_sid:
-            raise SystemExit("Worker identity differs from the installed task account")
+    if os.name == "nt":
+        from .windows_identity import check_browser_policies, check_current_token, check_worker, check_worker_storage
+        if not args.worker_sid:
+            parser.error("the Windows worker requires --worker-sid")
+        check_current_token(check_worker, args.worker_sid)
+        check_worker_storage(args.policy, Path(__file__).resolve().parents[1])
+        check_browser_policies()
     uvicorn.run(create_app(args.policy, args.verify_model), host="127.0.0.1", port=PORT, log_level="warning")
